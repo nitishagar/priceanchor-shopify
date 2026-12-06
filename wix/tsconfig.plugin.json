@@ -1,7 +1,11 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
+    // The copied storefront engine is a classic JS file imported for its
+    // side effects; resolve it without typechecking it.
+    "allowJs": true,
+    "checkJs": false,
     "noEmit": true
   },
-  "include": ["plugin/**/*"]
+  "include": ["plugin/**/*", "worker-configuration.d.ts"]
 }
