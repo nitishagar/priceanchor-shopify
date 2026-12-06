@@ -37,6 +37,14 @@ export interface PriorResult {
 
 // Pure per-product core over already-loaded snapshots (ascending
 // capturedAt): the dashboard reuses it for bulk loads without N+1 queries.
+// The single newest row per variant is the current state and is EXCLUDED
+// from the lines: folding it into the minimum would hide the storefront line
+// forever after every drop (oracle warning, price-webhook.test.ts), and
+// S2-P2-E1 pins "10.00 then 8.00 → prior 10.00". lastObservedAt likewise
+// runs over the included set only. Single-observation variants therefore
+// report null lines with a current price. (Parity note, same as Shopify's
+// change-only rows: a price stable for 40 days then dropped shows no line,
+// because no observation falls inside the window.)
 export function priorForSnapshots(
   snapshots: Array<{
     variantId: string;
@@ -58,7 +66,7 @@ export function priorForSnapshots(
   for (const [variantId, list] of byVariant) {
     const current = list[list.length - 1];
     if (!current) continue;
-    const points: PricePoint[] = list.map((s) => ({
+    const points: PricePoint[] = list.slice(0, -1).map((s) => ({
       priceMinor: s.priceMinor,
       capturedAt: new Date(s.capturedAt),
       currency,
@@ -132,7 +140,7 @@ export async function priorFor(
         eq(priceSnapshots.productId, productId),
       ),
     )
-    .orderBy(asc(priceSnapshots.capturedAt));
+    .orderBy(asc(priceSnapshots.capturedAt), asc(priceSnapshots.id));
   return priorForSnapshots(
     snapshots,
     row.currency ?? "USD",

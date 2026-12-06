@@ -179,6 +179,7 @@ describe("dashboard API", () => {
   it("lists products with priors and stale flags by plan", async () => {
     const seenAt = daysAgo(100);
     const capAt = daysAgo(10);
+    const midAt = daysAgo(20);
     const seeds = {
       tracked: [trackedProductRow({ first_seen_at: seenAt })],
       snapshots: [
@@ -190,6 +191,12 @@ describe("dashboard API", () => {
         }),
         priceSnapshotRow({
           id: 2,
+          price_minor: 1599,
+          compare_at_minor: 2499,
+          captured_at: midAt,
+        }),
+        priceSnapshotRow({
+          id: 3,
           price_minor: 1499,
           compare_at_minor: 2499,
           captured_at: capAt,
@@ -221,7 +228,8 @@ describe("dashboard API", () => {
     expect(body.products).toHaveLength(1);
     expect(body.products[0]?.firstSeenAt).toBe(seenAt);
     expect(body.products[0]?.variants[0]?.priceMinor).toBe(1499);
-    expect(body.products[0]?.variants[0]?.prior?.lowestMinor).toBe(1499);
+    // Prior excludes the newest (current) row: min over the older two.
+    expect(body.products[0]?.variants[0]?.prior?.lowestMinor).toBe(1599);
     expect(body.products[0]?.variants[0]?.stale).toMatchObject({
       status: "stale",
       ageDays: 100,

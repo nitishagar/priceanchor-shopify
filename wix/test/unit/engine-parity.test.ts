@@ -215,6 +215,9 @@ describe("compareAtSince (oracle: lowest-price.test.ts)", () => {
       );
       expect(Wix.compareAtSince(history, current)).toBeNull();
     }
+    expect(Wix.compareAtSince([], 2499)).toEqual(
+      Shop.compareAtSince([], 2499),
+    );
     expect(Wix.compareAtSince([], 2499)).toBeNull();
   });
 });
@@ -232,8 +235,13 @@ describe("lastObservedAt (oracle: lowest-price.test.ts)", () => {
   });
 
   it("returns null when the price was never observed", () => {
-    expect(Wix.lastObservedAt([pt(1499, 1)], 1999)).toBeNull();
-    expect(Wix.lastObservedAt([], 1999)).toBeNull();
+    const histories: PricePoint[][] = [[pt(1499, 1)], []];
+    for (const history of histories) {
+      expect(Wix.lastObservedAt(history, 1999)).toEqual(
+        Shop.lastObservedAt(history, 1999),
+      );
+      expect(Wix.lastObservedAt(history, 1999)).toBeNull();
+    }
   });
 });
 

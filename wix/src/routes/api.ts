@@ -87,7 +87,7 @@ export function dashboardApi(): Hono<ApiBindings> {
       .select()
       .from(priceSnapshots)
       .where(eq(priceSnapshots.instanceId, install.instanceId))
-      .orderBy(asc(priceSnapshots.capturedAt));
+      .orderBy(asc(priceSnapshots.capturedAt), asc(priceSnapshots.id));
     const byProduct = new Map<string, typeof snapshots>();
     for (const snapshot of snapshots) {
       const list = byProduct.get(snapshot.productId) ?? [];

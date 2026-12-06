@@ -166,11 +166,9 @@ async function syncOneInstall(
         instanceId: install.instanceId,
         product: toCaptureProduct(product, byProduct.get(product.id) ?? []),
         eventTime: product.updatedDate,
-        capturedAt: bootstrap
-          ? install.installedAt
-          : (product.updatedDate ?? opts.runTime),
         seenAt: opts.runTime,
         source: "sync",
+        bootstrapInstalledAt: bootstrap ? install.installedAt : undefined,
         now: opts.now,
       });
       if (result.outcome === "tracked") walk.tracked += 1;

@@ -6,6 +6,7 @@ import type {
 import { STORES_EVENT_TYPES } from "#kit/webhooks/event-types";
 import {
   captureProductEvent,
+  extractProductEntity,
   normalizeWebhookProduct,
 } from "./services/capture";
 
@@ -18,9 +19,7 @@ async function capture(
   event: DecodedWebhookEvent,
   ctx: HandlerContext,
 ): Promise<void> {
-  const data = (event.data ?? {}) as Record<string, unknown>;
-  const updated = data.updatedEvent as Record<string, unknown> | undefined;
-  const product = normalizeWebhookProduct(updated?.currentEntity);
+  const product = normalizeWebhookProduct(extractProductEntity(event.data));
   if (!event.instanceId) throw new Error("product event is missing instanceId");
   if (!product) throw new Error("product event carries no product entity");
   const timestamp = event.eventTime ?? new Date().toISOString();
@@ -28,7 +27,6 @@ async function capture(
     instanceId: event.instanceId,
     product,
     eventTime: event.eventTime,
-    capturedAt: timestamp,
     seenAt: timestamp,
     source: "webhook",
   });

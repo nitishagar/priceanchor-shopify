@@ -4,7 +4,7 @@ import {
   TEST_VISITOR_TOKEN,
 } from "#kit/testing/fake-wix";
 import { signWebhookEvent } from "#kit/testing/sign-webhook";
-import { kitBase } from "#kit/testing/wrangler-dev";
+import { d1Execute, kitBase } from "#kit/testing/wrangler-dev";
 import { BILLING_EVENT_TYPES } from "#kit/webhooks/event-types";
 import { STORES_EVENT_TYPES } from "#kit/webhooks/event-types";
 import de from "../../plugin/src/locales/de.json";
@@ -135,17 +135,18 @@ describe("storefront endpoint end to end", () => {
     // through (missing → "" is pinned in test/unit/storefront.test.ts).
     expect(body.country).toBe("US");
     // Current price is live from Get Product (8.99); the prior comes from
-    // the recorded drop (10.00 → 8.00).
+    // pre-current history (10.00 — the 8.00 row is the current state).
+    // This is the S2-P2-E1 clause: 10.00 then 8.00 → prior 10.00.
     expect(body.variants[V_M]?.priceMinor).toBe(899);
     expect(body.variants[V_M]?.prior).toMatchObject({
-      lowestMinor: 800,
+      lowestMinor: 1000,
       windowDays: 30,
-      capturedAt: T2,
+      capturedAt: T1,
     });
     expect(body.variants[V_M]?.former).toMatchObject({
-      lowestMinor: 800,
+      lowestMinor: 1000,
       windowDays: 90,
-      lastOfferedAt: T2,
+      lastOfferedAt: T1,
     });
     // The L variant has no history: live price, null lines.
     expect(body.variants[V_L]?.priceMinor).toBe(999);
@@ -163,15 +164,17 @@ describe("storefront endpoint end to end", () => {
     });
     expect(install).toBe(200);
     await drain();
+    // Delivered as productCreated: created events carry
+    // createdEvent.entityAsJson rather than updatedEvent.currentEntity.
     const tracked = await postWebhook({
-      eventType: STORES_EVENT_TYPES.productUpdated,
+      eventType: STORES_EVENT_TYPES.productCreated,
       instanceId: "e2e-sf-other",
       data: {
         id: "evt-sf-other-p",
         entityId: "e2e-sf-other-product",
         eventTime: T1,
-        updatedEvent: {
-          currentEntity: {
+        createdEvent: {
+          entityAsJson: {
             id: "e2e-sf-other-product",
             name: "Other product",
             slug: "other",
@@ -225,5 +228,18 @@ describe("storefront endpoint end to end", () => {
       prefix: de.priceanchor.sentence_prefix,
       infix: de.priceanchor.sentence_infix,
     });
+  });
+
+  it("recorded the created event's product and snapshot", async () => {
+    // The single D1 read for this file: proves the productCreated delivery
+    // above tracked the product (the cross-instance 204 alone cannot show
+    // that — an untracked product 204s the same way).
+    const rows = await d1Execute<{ tracked: number; rows: number }>(
+      `SELECT
+         (SELECT COUNT(*) FROM tracked_products WHERE instance_id = 'e2e-sf-other') AS tracked,
+         (SELECT COUNT(*) FROM price_snapshots WHERE instance_id = 'e2e-sf-other') AS rows`,
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ tracked: 1, rows: 1 });
   });
 });

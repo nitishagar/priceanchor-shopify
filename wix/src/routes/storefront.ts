@@ -251,6 +251,7 @@ export async function handlePriorGet(c: StorefrontContext): Promise<Response> {
   });
   if (!response) {
     const res = new Response(null, { status: 204 });
+    res.headers.set("cache-control", "no-store");
     const allow = corsOrigin(c.req.header("origin"), c.var.install.siteUrl);
     if (allow) res.headers.set("access-control-allow-origin", allow);
     return res;

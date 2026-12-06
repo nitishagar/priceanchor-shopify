@@ -32,6 +32,26 @@ function optString(value: unknown): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
+// Pulls the product entity out of a catalog event envelope: updated
+// deliveries carry updatedEvent.currentEntity (normalized by the kit's
+// decode), created deliveries carry createdEvent.entityAsJson in
+// string-or-object form (parsed here — the kit normalizes updated only).
+export function extractProductEntity(data: unknown): unknown {
+  const obj = (data ?? {}) as Record<string, unknown>;
+  const updated = obj.updatedEvent as Record<string, unknown> | undefined;
+  if (updated?.currentEntity !== undefined) return updated.currentEntity;
+  const created = obj.createdEvent as Record<string, unknown> | undefined;
+  const asJson = created?.entityAsJson;
+  if (typeof asJson === "string") {
+    try {
+      return JSON.parse(asJson) as unknown;
+    } catch {
+      return undefined;
+    }
+  }
+  return asJson;
+}
+
 function variantPrices(price: unknown): {
   priceMinor: number | null;
   compareAtMinor: number | null;
@@ -161,21 +181,28 @@ export async function diffAndRecordVariants(
 // Records one product event: skips events at or before last_event_at (the
 // ordering guard), plan-checks first-seen products (over the limit → not
 // tracked, counted as blocked_by_plan), refreshes the tracked row, and
-// diff-records every visible variant. eventTime/capturedAt are ISO strings;
+// diff-records every visible variant. eventTime/seenAt are ISO strings;
 // comparisons are lexicographic, which orders ISO-8601 chronologically.
+// Two ordering rules keep capturedAt truthful: (1) a variant-less partial
+// event never advances last_event_at (nothing was recorded, so a later sync
+// with an equal updatedDate still backfills the gap instead of skipping as
+// stale); (2) bootstrap snapshots take install time only for first-seen
+// products — for already-seen ones the product's updatedDate keeps rows in
+// true chronological order (installedAt could predate recorded webhooks).
 export async function captureProductEvent(
   db: KitDb,
   input: {
     instanceId: string;
     product: CaptureProduct;
     eventTime?: string;
-    capturedAt: string;
     seenAt: string;
     source: "webhook" | "sync";
+    bootstrapInstalledAt?: string;
     now?: () => Date;
   },
 ): Promise<CaptureResult> {
   const now = input.now?.() ?? new Date();
+  const hasVariants = input.product.variants.length > 0;
   const rows = await db
     .select()
     .from(trackedProducts)
@@ -219,7 +246,7 @@ export async function captureProductEvent(
         slug: input.product.slug ?? null,
         currency: input.product.currency ?? null,
         firstSeenAt: input.seenAt,
-        lastEventAt: input.eventTime ?? null,
+        lastEventAt: hasVariants ? (input.eventTime ?? null) : null,
         updatedAt: now.toISOString(),
       })
       .run();
@@ -227,7 +254,7 @@ export async function captureProductEvent(
     const set: Record<string, string | null> = {
       updatedAt: now.toISOString(),
     };
-    if (input.eventTime) set.lastEventAt = input.eventTime;
+    if (input.eventTime && hasVariants) set.lastEventAt = input.eventTime;
     if (input.product.title !== undefined) set.title = input.product.title;
     if (input.product.slug !== undefined) set.slug = input.product.slug;
     if (input.product.currency !== undefined) {
@@ -244,11 +271,15 @@ export async function captureProductEvent(
       )
       .run();
   }
+  const capturedAt =
+    !existing && input.bootstrapInstalledAt
+      ? input.bootstrapInstalledAt
+      : (input.eventTime ?? input.seenAt);
   const { snapshots, skipped } = await diffAndRecordVariants(db, {
     instanceId: input.instanceId,
     productId: input.product.productId,
     variants: input.product.variants,
-    capturedAt: input.capturedAt,
+    capturedAt,
     source: input.source,
   });
   return {

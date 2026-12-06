@@ -91,7 +91,7 @@ Deploy and merge are manual steps, never automated:
   history lines, locale strings, Wix-only CORS, 60 s caches),
   `priceanchor-wix` custom element (cheapest/selected variant, unchanged
   engine render), settings page, dashboard build shell.
-- Phase 4 (this commit): dashboard — Overview / Products / Settings / Plan
+- Phase 4: dashboard — Overview / Products / Settings / Plan
   pages, dashboard API (overview, products, settings, CSV export,
   dashboard-triggered auto-clear), stale-guard service, hit counters.
   `npm run validate` is fully green.

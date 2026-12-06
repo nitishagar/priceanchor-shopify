@@ -55,7 +55,6 @@ function capture(
     instanceId: INST,
     product: prod,
     eventTime,
-    capturedAt: eventTime,
     seenAt: eventTime,
     source: "webhook",
     now: () => new Date(T2),
@@ -225,7 +224,6 @@ describe("captureProductEvent", () => {
       instanceId: INST,
       product: { productId: "prod-1", variants: [] },
       eventTime: T1,
-      capturedAt: T1,
       seenAt: T1,
       source: "webhook",
       now: () => new Date(T2),
@@ -233,6 +231,41 @@ describe("captureProductEvent", () => {
     expect(result.outcome).toBe("tracked");
     expect(result.snapshots).toBe(0);
     expect(store.tracked.size).toBe(1);
+  });
+
+  it("leaves the ordering guard alone when no variants were recorded", async () => {
+    const store = createFakeStore({
+      installs: [installRow()],
+      tracked: [trackedProductRow({ last_event_at: T0 })],
+      snapshots: [priceSnapshotRow({ captured_at: T0 })],
+    });
+    // A variant-less partial event records nothing, so the guard must not
+    // advance: a later sync with an equal updatedDate still backfills.
+    const result = await captureProductEvent(createDb(store.db), {
+      instanceId: INST,
+      product: { productId: "prod-1", variants: [] },
+      eventTime: T1,
+      seenAt: T1,
+      source: "webhook",
+      now: () => new Date(T2),
+    });
+    expect(result.outcome).toBe("tracked");
+    expect(result.snapshots).toBe(0);
+    expect(store.tracked.get(`${INST} prod-1`)?.last_event_at).toBe(T0);
+    // Same for first sight: the row exists (coverage + plan count) with a
+    // null guard, so nothing is ever skipped as stale.
+    const fresh = await captureProductEvent(createDb(store.db), {
+      instanceId: INST,
+      product: { productId: "prod-partial", variants: [] },
+      eventTime: T1,
+      seenAt: T1,
+      source: "webhook",
+      now: () => new Date(T2),
+    });
+    expect(fresh.outcome).toBe("tracked");
+    const row = store.tracked.get(`${INST} prod-partial`);
+    expect(row?.first_seen_at).toBe(T1);
+    expect(row?.last_event_at).toBeNull();
   });
 
   it("processes an event with no event time (cannot prove stale)", async () => {
@@ -245,7 +278,6 @@ describe("captureProductEvent", () => {
       instanceId: INST,
       product: product("prod-1", [{ variantId: "var-1", price: "15.00" }]),
       eventTime: undefined,
-      capturedAt: T2,
       seenAt: T2,
       source: "webhook",
       now: () => new Date(T2),
@@ -284,7 +316,6 @@ describe("normalizeWebhookProduct", () => {
       instanceId: INST,
       product: prod!,
       eventTime: T1,
-      capturedAt: T1,
       seenAt: T1,
       source: "webhook",
     });
@@ -323,6 +354,84 @@ describe("product webhook handlers", () => {
       eventTime: T2,
       eventId: "evt-1",
       data: {},
+    } satisfies DecodedWebhookEvent;
+    await handler(event, ctx(store));
+    expect(store.tracked.size).toBe(1);
+    expect(store.snapshots.size).toBe(1);
+  });
+
+  it("created tracks through createdEvent.entityAsJson (object form)", async () => {
+    const store = createFakeStore({ installs: [installRow()] });
+    const handler = productWebhookHandlers[
+      "wix.stores.catalog.v3.product_created"
+    ]!;
+    const event = {
+      eventType: "wix.stores.catalog.v3.product_created",
+      instanceId: INST,
+      entityId: "prod-1",
+      eventTime: T1,
+      eventId: "evt-1",
+      data: {
+        id: "evt-1",
+        entityId: "prod-1",
+        eventTime: T1,
+        createdEvent: {
+          entityAsJson: {
+            id: "prod-1",
+            name: "Product prod-1",
+            slug: "prod-1",
+            currency: "USD",
+            variantsInfo: {
+              variants: [
+                {
+                  id: "v1",
+                  visible: true,
+                  price: { actualPrice: { amount: "10.00" } },
+                },
+              ],
+            },
+          },
+        },
+      },
+    } satisfies DecodedWebhookEvent;
+    await handler(event, ctx(store));
+    expect(store.tracked.size).toBe(1);
+    expect(store.snapshots.size).toBe(1);
+    expect([...store.snapshots.values()][0]).toMatchObject({
+      price_minor: 1000,
+      captured_at: T1,
+    });
+  });
+
+  it("created tracks through stringified entityAsJson", async () => {
+    const store = createFakeStore({ installs: [installRow()] });
+    const handler = productWebhookHandlers[
+      "wix.stores.catalog.v3.product_created"
+    ]!;
+    const event = {
+      eventType: "wix.stores.catalog.v3.product_created",
+      instanceId: INST,
+      entityId: "prod-1",
+      eventTime: T1,
+      eventId: "evt-1",
+      data: {
+        id: "evt-1",
+        createdEvent: {
+          entityAsJson: JSON.stringify({
+            id: "prod-1",
+            currency: "USD",
+            variantsInfo: {
+              variants: [
+                {
+                  id: "v1",
+                  visible: true,
+                  price: { actualPrice: { amount: "10.00" } },
+                },
+              ],
+            },
+          }),
+        },
+      },
     } satisfies DecodedWebhookEvent;
     await handler(event, ctx(store));
     expect(store.tracked.size).toBe(1);

@@ -106,12 +106,13 @@ describe("getPriorResponse", () => {
       prefix: enDefault.priceanchor.sentence_prefix,
       infix: enDefault.priceanchor.sentence_infix,
     });
-    // Current price is live (899); the prior comes from history (800).
+    // Current price is live (899); the prior comes from pre-current
+    // history (1000 — the 800 row is the current state, excluded).
     expect(response?.variants["var-1"]).toMatchObject({
       priceMinor: 899,
       compareAtMinor: 1299,
     });
-    expect(response?.variants["var-1"]?.prior?.lowestMinor).toBe(800);
+    expect(response?.variants["var-1"]?.prior?.lowestMinor).toBe(1000);
     expect(response?.variants["var-1"]?.prior?.windowDays).toBe(30);
     expect(
       calls.filter((c) => c.url.includes("/stores/v3/products/")),

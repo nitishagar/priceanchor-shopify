@@ -115,6 +115,40 @@ describe("priceanchor-wix element", () => {
     expect(lineText(el)).toContain("Oct 2026");
   });
 
+  it("renders the EU line for a Canadian visitor", async () => {
+    vi.mocked(authedFetch).mockResolvedValue(
+      jsonResponse(
+        priorResponse({
+          country: "CA",
+          variants: {
+            v1: {
+              priceMinor: 800,
+              compareAtMinor: null,
+              prior: {
+                lowestMinor: 1000,
+                currency: "USD",
+                capturedAt: "2026-11-01T00:00:00.000Z",
+                windowDays: 30,
+              },
+              former: {
+                lowestMinor: 900,
+                currency: "USD",
+                lastOfferedAt: "2026-10-01T00:00:00.000Z",
+                windowDays: 90,
+              },
+            },
+          },
+        }),
+      ),
+    );
+    const el = mount('product-id="p-1"');
+    await vi.waitFor(() => expect(rootOf(el)).not.toBeNull());
+    // Canada is not US: the EU 30-day line renders, not the former price.
+    expect(rootOf(el)?.getAttribute("data-priceanchor-state")).toBe("ready");
+    expect(lineText(el)).toContain("30");
+    expect(lineText(el)).not.toContain("Previously");
+  });
+
   it("re-renders the other variant when selectedVariantId changes", async () => {
     const payload = priorResponse({
       variants: {

@@ -284,14 +284,28 @@ export function createFakeStore(initial: {
     }
     if (isCount) return [[rows.length]];
     const orderMatches = [...sql.matchAll(/"(\w+)" (desc|asc)/gi)];
-    const order = orderMatches[orderMatches.length - 1];
-    if (order?.[1]) {
-      const col = order[1] as string;
-      const dir = order[2] === "desc" ? -1 : 1;
+    if (orderMatches.length > 0) {
+      const keys = orderMatches.map((m) => ({
+        col: m[1] as string,
+        dir: m[2] === "desc" ? -1 : 1,
+      }));
       rows.sort((a, b) => {
-        const left = String(a[col] ?? "");
-        const right = String(b[col] ?? "");
-        return left < right ? -dir : left > right ? dir : 0;
+        for (const { col, dir } of keys) {
+          const left = a[col];
+          const right = b[col];
+          // Numbers compare numerically (ids past 9 mis-order as strings);
+          // ISO-8601 timestamps compare correctly as strings.
+          const cmp =
+            typeof left === "number" && typeof right === "number"
+              ? left - right
+              : String(left ?? "") < String(right ?? "")
+                ? -1
+                : String(left ?? "") > String(right ?? "")
+                  ? 1
+                  : 0;
+          if (cmp !== 0) return cmp * dir;
+        }
+        return 0;
       });
     }
     if (/limit \?/i.test(sql)) {
