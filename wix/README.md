@@ -34,8 +34,52 @@ is untouched except the four isolation edits (`tsconfig.json`, `vitest.config.ts
 
 ## Variables
 
-Copy `.dev.vars.example` to `.dev.vars` (git-ignored). Paid-plan product ids
-come from the Dev Center listing; the free plan has none.
+Copy `.dev.vars.example` to `.dev.vars` (git-ignored):
+
+- `WIX_APP_ID`, `WIX_APP_SECRET` — from the Wix Dev Center app.
+- `WIX_PUBLIC_KEY` — the app's public key (PEM) for webhook verification.
+- `CRON_SECRET` — shared secret for `POST /cron` (also in GitHub secrets
+  for `wix-cron.yml`).
+- `WIX_PLANS` — JSON array of `{plan, productId, name}` for `free`
+  (empty productId), `standard`, and `unlimited` (GUID product ids from
+  the Dev Center listing).
+- `WIX_API_BASE_URL` — defaults to `https://www.wixapis.com`.
+
+## Running locally
+
+```sh
+cd wix
+npm ci
+npm run validate   # typecheck (3 configs) → lint → unit → integration → build
+npx wrangler dev   # serves the Worker + dashboard + plugin locally
+```
+
+## Deploying (manual)
+
+Deploy and merge are manual steps, never automated:
+
+1. Create the D1 database (`npx wrangler d1 create priceanchor-wix`) and
+   replace the placeholder `database_id` in `wrangler.jsonc`; set the
+   production secrets (`npx wrangler secret put ...`).
+2. `npm run build && npx wrangler deploy` (applies `migrations/`).
+3. Set `WIX_APP_URL` in GitHub secrets so `wix-cron.yml` triggers `/cron`.
+4. Build the plugin with the production base URL and app id:
+   `PRICEANCHOR_API_BASE=https://<worker> PRICEANCHOR_APP_ID=<app-id>
+   npm run build`.
+
+## Wix app setup (manual, Dev Center)
+
+- Permissions: `SCOPE.STORES.PRODUCT_READ` always;
+  `SCOPE.STORES.PRODUCT_WRITE` only when merchants use auto-clear.
+- Webhooks to register: Product Created, Product Updated, Product Deleted,
+  App Instance Installed, App Instance Removed, Paid Plan Purchased,
+  Paid Plan Changed, Paid Plan Auto Renewal Cancelled, Purchased Item
+  Invoice Status Updated — all delivered to `POST /webhook`.
+- Site Plugin: tag `priceanchor-wix`, script URL
+  `https://<worker>/plugin/priceanchor-wix.js`, on the Stores product
+  page price slots; settings panel URL
+  `https://<worker>/plugin/settings.html`.
+- Dashboard page URL: `https://<worker>/dashboard/`.
 
 ## Phase status
 
