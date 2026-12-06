@@ -121,7 +121,7 @@ export async function newestSnapshot(
         eq(priceSnapshots.variantId, variantId),
       ),
     )
-    .orderBy(desc(priceSnapshots.capturedAt))
+    .orderBy(desc(priceSnapshots.capturedAt), desc(priceSnapshots.id))
     .limit(1);
   return rows[0] ?? null;
 }

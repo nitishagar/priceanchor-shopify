@@ -96,9 +96,10 @@ interface InstallWalk {
 // One install's reconciliation walk: products via queryProducts (100 per
 // call, cursor saved in sync_state so a large catalog continues on the next
 // run), prices via query-variants. First walk is the bootstrap (snapshot
-// captured_at = install time, 1,000 products per run); steady walks record
-// at the product's updatedDate and cover 2,000. New products go through the
-// same plan check as webhooks; over the limit they are skipped.
+// captured_at = install time for first-seen products, the product's
+// updatedDate for already-seen ones, 1,000 products per run); steady walks
+// record at the product's updatedDate and cover 2,000. New products go
+// through the same plan check as webhooks; over the limit they are skipped.
 async function syncOneInstall(
   db: KitDb,
   config: WixKitConfig,
