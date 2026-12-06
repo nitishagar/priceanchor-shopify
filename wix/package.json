@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.dashboard.json && tsc --noEmit -p tsconfig.plugin.json",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:integration": "mkdir -p public && vitest run --config vitest.integration.config.ts",
     "build": "vite build --config dashboard/vite.config.ts && vite build --config plugin/vite.config.ts && wrangler deploy --dry-run --outdir dist",
     "validate": "npm run typecheck && npm run lint && npm run test && npm run test:integration && npm run build"
   },

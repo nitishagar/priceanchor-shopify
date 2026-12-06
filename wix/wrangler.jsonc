@@ -7,6 +7,7 @@
   // routes always reach the Worker first.
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
     "run_worker_first": ["/api/*", "/webhook", "/cron", "/storefront/*", "/__health"]
   },
   "d1_databases": [

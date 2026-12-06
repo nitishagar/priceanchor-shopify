@@ -39,7 +39,9 @@ come from the Dev Center listing; the free plan has none.
 
 ## Phase status
 
-- Phase 1 (this commit): skeleton, engine parity, vendored base. `build`,
-  the dashboard/plugin typechecks and `test:integration` go green with their
-  sources in Phases 2–4; until then the gate is the unit suite plus the root
-  Shopify baseline.
+- Phase 1: skeleton, engine parity, vendored base.
+- Phase 2 (this commit): price capture — webhook handlers, plan limits +
+  reconcile, prior-price computation, resumable product sync (queryProducts
+  walk + query-variants prices), Worker entry, daily cron workflow.
+  `test:integration` is green. `build` and the dashboard/plugin typechecks
+  go green with their sources in Phases 3–4.

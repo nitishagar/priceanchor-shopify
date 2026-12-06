@@ -70,8 +70,8 @@ function jsonResponse(payload: unknown, status = 200): Response {
 
 // Pre-wired Wix stub answering every documented endpoint from the fixtures:
 // token minting, Token Info (known visitor token only), product query (one
-// page), product get, inventory get, redirect create/delete, app instance,
-// and checkout. Anything else is a 404.
+// page), product query-variants (one page), product get, inventory get,
+// redirect create/delete, app instance, and checkout. Anything else is a 404.
 export function createFakeWixStub(): {
   fetchFn: typeof fetch;
   calls: StubFetchCall[];
@@ -110,6 +110,12 @@ export function createFakeWixStub(): {
     }
     if (method === "POST" && pathname === "/stores/v3/products/query") {
       return jsonResponse(fixture("product-query-page.json"));
+    }
+    if (
+      method === "POST" &&
+      pathname === "/stores/v3/products/query-variants"
+    ) {
+      return jsonResponse(fixture("product-query-variants.json"));
     }
     if (method === "GET" && pathname.startsWith("/stores/v3/products/")) {
       return jsonResponse(fixture("product-get.json"));
@@ -161,6 +167,14 @@ function fixture(name: string): unknown {
   const parsed: unknown = JSON.parse(readFileSync(join(dir, name), "utf8"));
   fixtureCache.set(name, parsed);
   return structuredClone(parsed);
+}
+
+function hasCursor(body: unknown): boolean {
+  const query = (body as { query?: unknown } | null)?.query as {
+    cursorPaging?: unknown;
+  } | null;
+  const cursor = (query?.cursorPaging as { cursor?: unknown } | null)?.cursor;
+  return typeof cursor === "string" && cursor !== "";
 }
 
 export async function startFakeWix(): Promise<FakeWixServer> {
@@ -221,6 +235,40 @@ export async function startFakeWix(): Promise<FakeWixServer> {
       }
       if (req.method === "GET" && url.pathname === "/apps/v1/instance") {
         send(200, fixture("app-instance-paid.json"));
+        return;
+      }
+      // Catalog pages for port sync/storefront tests. Filters are ignored
+      // (the fixtures are the whole catalog); a cursor returns the empty
+      // second page so cursor-following clients terminate.
+      if (
+        req.method === "POST" &&
+        url.pathname === "/stores/v3/products/query"
+      ) {
+        send(
+          200,
+          hasCursor(body)
+            ? { products: [], pagingMetadata: { count: 0, hasNext: false } }
+            : fixture("product-query-page.json"),
+        );
+        return;
+      }
+      if (
+        req.method === "POST" &&
+        url.pathname === "/stores/v3/products/query-variants"
+      ) {
+        send(
+          200,
+          hasCursor(body)
+            ? { variants: [], pagingMetadata: { count: 0, hasNext: false } }
+            : fixture("product-query-variants.json"),
+        );
+        return;
+      }
+      if (
+        req.method === "GET" &&
+        url.pathname.startsWith("/stores/v3/products/")
+      ) {
+        send(200, fixture("product-get.json"));
         return;
       }
       send(404, { error: "not_found" });

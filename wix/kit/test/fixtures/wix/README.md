@@ -17,6 +17,9 @@ endpoint shapes; field names follow the reference pages):
 - `product-query-page.json` — Query Products page (note: no variant data,
   per the docs) + cursor paging metadata
 - `product-get.json` — Get Product with variants, prices, media, URL
+- `product-query-variants.json` — Query Variants page for the two example
+  products (prices match `product-get.json` so mixed reads agree; the L
+  variant keeps `inventoryStatus: null`, as the live API can return)
 - `inventory-item-get.json` — Get Inventory Item
 - `redirect-create-response.json` — Create Redirect response
 - `app-instance-paid.json`, `app-instance-free.json` — Get App Instance
