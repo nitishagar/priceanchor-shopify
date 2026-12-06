@@ -1,0 +1,21 @@
+{
+  "name": "priceanchor-wix",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  // Static files built into ./public by `npm run build` (dashboard SPA and
+  // plugin bundle, Phases 3-4). API, webhook, cron, storefront and health
+  // routes always reach the Worker first.
+  "assets": {
+    "directory": "./public",
+    "run_worker_first": ["/api/*", "/webhook", "/cron", "/storefront/*", "/__health"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      // Placeholder: the user replaces this with the real database id at deploy.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_name": "priceanchor-wix",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

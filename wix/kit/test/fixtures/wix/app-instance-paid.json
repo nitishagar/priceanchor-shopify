@@ -1,0 +1,25 @@
+{
+  "instance": {
+    "instanceId": "1713d1b7-9d6b-44a5-9c9d-c9d9c9d9c9d9",
+    "appName": "Test App",
+    "appVersion": "1.0.0",
+    "isFree": false,
+    "billing": {
+      "packageName": "Standard",
+      "billingCycle": "MONTHLY",
+      "timeStamp": "2026-11-01T00:00:00.000Z",
+      "autoRenewing": true,
+      "invoiceId": "1234567890",
+      "source": ""
+    },
+    "permissions": ["SCOPE.STORES.PRODUCT_READ"]
+  },
+  "site": {
+    "siteDisplayName": "Example Store",
+    "locale": "en",
+    "paymentCurrency": "USD",
+    "url": "https://example.wixsite.com",
+    "siteId": "site-1",
+    "premium": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "68f4f6d1-9711-470c-9e51-77715adbfb64",
+  "revision": "1",
+  "createdDate": "2024-06-26T08:27:58.632Z",
+  "updatedDate": "2024-06-26T08:28:03.314Z",
+  "variantId": "ac00ed6f-1077-4672-b8ec-ace4ec283ff4",
+  "locationId": "d85fbb4d-e415-49b1-98bc-9d22ec338cb1",
+  "productId": "56ba4206-dd72-4c20-ab57-79392fc1cf33",
+  "inStock": true,
+  "trackQuantity": false,
+  "availabilityStatus": "IN_STOCK",
+  "preorderInfo": { "enabled": false },
+  "product": {
+    "name": "t shirt",
+    "directCategoryIds": ["05f9cc2f-b5df-4287-aa32-3314179192b8"]
+  }
+}

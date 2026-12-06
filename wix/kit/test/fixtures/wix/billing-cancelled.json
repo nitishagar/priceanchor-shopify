@@ -1,0 +1,8 @@
+{
+  "operationTimeStamp": "2019-12-09T07:55:18.356Z",
+  "vendorProductId": "e8f429d4-0a6a-468f-8044-87f519a53202",
+  "cycle": "MONTHLY",
+  "cancelReason": "USER_CANCEL",
+  "userReason": "Cancel reason: No reason chosen",
+  "subscriptionCancellationType": "AT_END_OF_PERIOD"
+}

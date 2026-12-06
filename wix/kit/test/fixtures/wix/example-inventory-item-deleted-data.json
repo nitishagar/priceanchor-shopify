@@ -1,0 +1,33 @@
+{
+  "id": "33f3e0e7-c8d1-427c-8163-5131907fd91c",
+  "entityFqdn": "wix.stores.catalog.v3.inventory_item",
+  "slug": "deleted",
+  "entityId": "6e94d338-4be9-461a-aa00-1dca1108fbe3",
+  "deletedEvent": {
+    "movedToTrash": true,
+    "deletedEntityAsJson": {
+      "id": "6e94d338-4be9-461a-aa00-1dca1108fbe3",
+      "revision": "1",
+      "createdDate": "2024-07-04T11:07:05.775Z",
+      "updatedDate": "2024-07-04T12:03:18.518Z",
+      "variantId": "4c1aa450-d4fd-4266-81e2-9f8d0c977432",
+      "locationId": "89c8aa19-64d7-4be4-a835-55a2c5008c01",
+      "productId": "19503a37-83c4-47ee-9e24-e7aa9e410ce5",
+      "quantity": 8,
+      "trackQuantity": true,
+      "availabilityStatus": "IN_STOCK",
+      "preorderInfo": {
+        "enabled": false
+      },
+      "product": {
+        "name": "Tennis Skirt",
+        "directCategoryIds": [
+          "0521e54c-5c77-434d-952e-8ac55501072f"
+        ]
+      }
+    }
+  },
+  "eventTime": "2024-07-04T13:03:56.086389994Z",
+  "triggeredByAnonymizeRequest": false,
+  "entityEventSequence": "14"
+}

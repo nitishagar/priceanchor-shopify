@@ -20,7 +20,7 @@ module.exports = {
     es6: true,
     es2021: true,
   },
-  ignorePatterns: ["!**/.server", "!**/.client", "sst.config.ts", "drizzle.config.ts"],
+  ignorePatterns: ["!**/.server", "!**/.client", "sst.config.ts", "drizzle.config.ts", "wix/"],
 
   // Base config
   extends: ["eslint:recommended"],
