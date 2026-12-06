@@ -1,12 +1,12 @@
 import type { Context } from "hono";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { loadConfig, type WixKitConfig } from "#kit/config";
 import { createDb, type KitDb } from "#kit/db/client";
 import type { InstallRow } from "#kit/db/schema";
 import { getProduct } from "#kit/wix/catalog";
 import type { FetchFn } from "#kit/wix/transport";
 import { parsePriceToMinor } from "../engine/pricing";
-import { trackedProducts } from "../schema";
+import { storefrontHits, trackedProducts } from "../schema";
 import {
   priorFor,
   type FormerLine,
@@ -212,12 +212,31 @@ export function visitorCountry(cf: unknown): string {
   return typeof country === "string" ? country : "";
 }
 
+// Day-bucketed hit counter backing the overview's 7-day request stat.
+// Runs on every guarded GET with a product id (200s and 204s alike).
+export async function logStorefrontHit(
+  db: KitDb,
+  instanceId: string,
+  now: Date,
+): Promise<void> {
+  await db
+    .insert(storefrontHits)
+    .values({ instanceId, day: now.toISOString().slice(0, 10), count: 1 })
+    .onConflictDoUpdate({
+      target: [storefrontHits.instanceId, storefrontHits.day],
+      set: { count: sql`"storefront_hits"."count" + 1` },
+    })
+    .run();
+}
+
 // GET /storefront/prior?productId=&locale= — behind requireInstall in the
 // worker. 204 for untracked products and upstream failures (never 500;
 // the plugin renders no line either way).
 export async function handlePriorGet(c: StorefrontContext): Promise<Response> {
   const productId = c.req.query("productId");
   if (!productId) return c.json({ error: "bad_request" }, 400);
+  const db = createDb(c.env.DB);
+  await logStorefrontHit(db, c.var.install.instanceId, new Date());
   let config: WixKitConfig;
   try {
     config = loadConfig(c.env);
@@ -226,13 +245,10 @@ export async function handlePriorGet(c: StorefrontContext): Promise<Response> {
   }
   const request = c.req.raw as Request & { cf?: unknown };
   const country = visitorCountry(request.cf);
-  const response = await getPriorResponse(
-    createDb(c.env.DB),
-    config,
-    c.var.install,
-    productId,
-    { locale: c.req.query("locale"), country },
-  );
+  const response = await getPriorResponse(db, config, c.var.install, productId, {
+    locale: c.req.query("locale"),
+    country,
+  });
   if (!response) {
     const res = new Response(null, { status: 204 });
     const allow = corsOrigin(c.req.header("origin"), c.var.install.siteUrl);

@@ -34,6 +34,7 @@ export interface FakeStore {
   tracked: Map<string, Row>;
   snapshots: Map<string, Row>;
   sync: Map<string, Row>;
+  hits: Map<string, Row>;
 }
 
 function toArray(row: Row, columns: readonly string[]): unknown[] {
@@ -182,6 +183,15 @@ export function syncStateRow(overrides: Partial<Row> = {}): Row {
   };
 }
 
+export function storefrontHitRow(overrides: Partial<Row> = {}): Row {
+  return {
+    instance_id: "inst-1",
+    day: "2026-12-06",
+    count: 1,
+    ...overrides,
+  };
+}
+
 export function createFakeStore(initial: {
   events?: Row[];
   installs?: Row[];
@@ -189,11 +199,15 @@ export function createFakeStore(initial: {
   tracked?: Row[];
   snapshots?: Row[];
   sync?: Row[];
+  hits?: Row[];
 } = {}): FakeStore {
   let snapshotSeq = 0;
   const keyFor = (table: string, row: Row): string => {
     if (table === "tracked_products") {
       return `${String(row.instance_id)} ${String(row.product_id)}`;
+    }
+    if (table === "storefront_hits") {
+      return `${String(row.instance_id)} ${String(row.day)}`;
     }
     if (table === "price_snapshots") {
       if (row.id === undefined || row.id === null) {
@@ -220,6 +234,7 @@ export function createFakeStore(initial: {
   const tracked = seed("tracked_products", initial.tracked ?? []);
   const snapshots = seed("price_snapshots", initial.snapshots ?? []);
   const sync = seed("sync_state", initial.sync ?? []);
+  const hits = seed("storefront_hits", initial.hits ?? []);
   // Seeded snapshot ids advance the AUTOINCREMENT emulation past them.
   for (const row of snapshots.values()) {
     if (typeof row.id === "number" && row.id > snapshotSeq) {
@@ -234,6 +249,7 @@ export function createFakeStore(initial: {
     tracked_products: tracked,
     price_snapshots: snapshots,
     sync_state: sync,
+    storefront_hits: hits,
   };
 
   function tableOf(sql: string): { name: string; map: Map<string, Row> } {
@@ -326,6 +342,10 @@ export function createFakeStore(initial: {
         setCols.forEach((col, i) => {
           existing[col] = setVals[i];
         });
+        // Counter upserts arrive as an expression; emulate the increment.
+        if (/"count" = .*\+ 1/.test(updatePart)) {
+          existing.count = (existing.count as number) + 1;
+        }
         return { changes: 1 };
       }
       if (
@@ -417,5 +437,6 @@ export function createFakeStore(initial: {
     tracked,
     snapshots,
     sync,
+    hits,
   };
 }

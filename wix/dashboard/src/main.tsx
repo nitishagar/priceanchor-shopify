@@ -1,16 +1,53 @@
-import { Text } from "@wix/design-system";
-import { StrictMode } from "react";
+import { Button, Text } from "@wix/design-system";
+import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { apiGet } from "#kit/dashboard/api";
 import { PageFrame } from "#kit/dashboard/PageFrame";
+import { OverviewPage } from "./pages/Overview";
+import { PlanPage } from "./pages/Plan";
+import { ProductsPage } from "./pages/Products";
+import { SettingsPage } from "./pages/Settings";
 
-// Dashboard shell: the build pipeline lands in Phase 3 so S2-P3-L2 can gate
-// both builds; Phase 4 grows the pages (Overview, Products, Settings, Plan)
-// around this frame.
+type Page = "overview" | "products" | "settings" | "plan";
+
 function Dashboard(): React.JSX.Element {
+  const [page, setPage] = useState<Page>("overview");
+  const [plan, setPlan] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    apiGet<{ plan: string }>("/api/overview")
+      .then((loaded) => {
+        if (!cancelled) setPlan(loaded.plan);
+      })
+      .catch(() => {
+        if (!cancelled) setPlan("free");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (plan === null) {
+    return (
+      <PageFrame title="PriceAnchor">
+        <Text>Loading…</Text>
+      </PageFrame>
+    );
+  }
   return (
-    <PageFrame title="PriceAnchor">
-      <Text>PriceAnchor for Wix</Text>
-    </PageFrame>
+    <div>
+      <nav>
+        <Button onClick={() => setPage("overview")}>Overview</Button>
+        <Button onClick={() => setPage("products")}>Products</Button>
+        <Button onClick={() => setPage("settings")}>Settings</Button>
+        <Button onClick={() => setPage("plan")}>Plan</Button>
+      </nav>
+      {page === "overview" && <OverviewPage />}
+      {page === "products" && <ProductsPage plan={plan} />}
+      {page === "settings" && <SettingsPage plan={plan} />}
+      {page === "plan" && <PlanPage plan={plan} />}
+    </div>
   );
 }
 

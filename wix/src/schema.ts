@@ -73,3 +73,20 @@ export const syncState = sqliteTable("sync_state", {
 });
 
 export type SyncStateRow = typeof syncState.$inferSelect;
+
+// Day-bucketed storefront hit counters (one row per install per UTC day),
+// backing the overview's "requests in the last 7 days". Written on every
+// guarded storefront GET, including cache hits and 204s.
+export const storefrontHits = sqliteTable(
+  "storefront_hits",
+  {
+    instanceId: text("instance_id").notNull(),
+    day: text("day").notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (table) => [
+    primaryKey({ columns: [table.instanceId, table.day] }),
+  ],
+);
+
+export type StorefrontHitRow = typeof storefrontHits.$inferSelect;

@@ -43,9 +43,11 @@ come from the Dev Center listing; the free plan has none.
 - Phase 2: price capture — webhook handlers, plan limits + reconcile,
   prior-price computation, resumable product sync (queryProducts walk +
   query-variants prices), Worker entry, daily cron workflow.
-- Phase 3 (this commit): storefront — `GET /storefront/prior` (guarded,
-  live prices + history lines, locale strings, Wix-only CORS, 60 s caches),
+- Phase 3: storefront — `GET /storefront/prior` (guarded, live prices +
+  history lines, locale strings, Wix-only CORS, 60 s caches),
   `priceanchor-wix` custom element (cheapest/selected variant, unchanged
-  engine render), settings page, dashboard build shell. `npm run build`
-  and all three typechecks are green; `npm run validate` goes fully green
-  with the dashboard pages in Phase 4.
+  engine render), settings page, dashboard build shell.
+- Phase 4 (this commit): dashboard — Overview / Products / Settings / Plan
+  pages, dashboard API (overview, products, settings, CSV export,
+  dashboard-triggered auto-clear), stale-guard service, hit counters.
+  `npm run validate` is fully green.
