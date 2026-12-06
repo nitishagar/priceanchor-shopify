@@ -81,6 +81,35 @@ Deploy and merge are manual steps, never automated:
   `https://<worker>/plugin/settings.html`.
 - Dashboard page URL: `https://<worker>/dashboard/`.
 
+## Dev Center values (prepared for submission)
+
+Domain proposal (user confirms): `priceanchor-app.applair.in`.
+
+| Field | Value |
+|---|---|
+| Webhook callback | `https://priceanchor-app.applair.in/webhook` |
+| Dashboard URL | `https://priceanchor-app.applair.in/dashboard/` |
+| Plugin tag | `priceanchor-wix` |
+| Plugin script URL | `https://priceanchor-app.applair.in/plugin/priceanchor-wix.js` |
+| Settings panel URL | `https://priceanchor-app.applair.in/plugin/settings.html` |
+| Product-page slots | `product-page-details-1` … `-9`, then `product-page-top`, `product-page-media-1`, `product-page-bottom` |
+| Plans | Free $0; Standard $3.99/mo; Unlimited $5.99/mo |
+| Permissions | `SCOPE.STORES.PRODUCT_READ` (+ `SCOPE.STORES.PRODUCT_WRITE` for auto-clear) |
+
+Webhooks (display name → `eventType` literal):
+
+| Register | Literal |
+|---|---|
+| Product Created | `wix.stores.catalog.v3.product_created` |
+| Product Updated | `wix.stores.catalog.v3.product_updated` |
+| Product Deleted | `wix.stores.catalog.v3.product_deleted` |
+| App Instance Installed | `AppInstalled` |
+| App Instance Removed | `AppRemoved` |
+| Paid Plan Purchased | `wix.app_management.v1.paid_plan_purchased` (inferred; M4 confirms) |
+| Paid Plan Changed | `wix.app_management.v1.paid_plan_changed` (inferred; M4 confirms) |
+| Paid Plan Auto Renewal Cancelled | `wix.app_management.v1.paid_plan_auto_renewal_cancelled` (inferred; M4 confirms) |
+| Purchased Item Invoice Status Updated | `wix.app_management.v1.purchased_item_invoice_status_updated` (inferred; M4 confirms) |
+
 ## Phase status
 
 - Phase 1: skeleton, engine parity, vendored base.

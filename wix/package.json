@@ -17,7 +17,9 @@
     "test": "vitest run",
     "test:integration": "mkdir -p public && vitest run --config vitest.integration.config.ts",
     "build": "vite build --config dashboard/vite.config.ts && vite build --config plugin/vite.config.ts && wrangler deploy --dry-run --outdir dist",
-    "validate": "npm run typecheck && npm run lint && npm run test && npm run test:integration && npm run build"
+    "validate": "npm run typecheck && npm run lint && npm run test && npm run test:integration && npm run build",
+    "prebuild": "node scripts/copy-pages.mjs",
+    "listing:check": "node scripts/check-listing.mjs"
   },
   "dependencies": {
     "drizzle-orm": "0.45.4",
