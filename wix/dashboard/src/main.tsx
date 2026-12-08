@@ -1,4 +1,5 @@
-import { Button, Text } from "@wix/design-system";
+import { Button, Text, WixDesignSystemProvider } from "@wix/design-system";
+import "@wix/design-system/themes/bm-light.global.css";
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { apiGet } from "#kit/dashboard/api";
@@ -55,6 +56,8 @@ const root = document.getElementById("root");
 if (!root) throw new Error("dashboard root element is missing");
 createRoot(root).render(
   <StrictMode>
-    <Dashboard />
+    <WixDesignSystemProvider>
+      <Dashboard />
+    </WixDesignSystemProvider>
   </StrictMode>,
 );
