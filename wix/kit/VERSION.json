@@ -1,10 +1,10 @@
 {
   "repo": "nitishagar/wix-app-kit",
-  "commit": "fd93a099310995ab73588cd894fc26c96e268d69",
+  "commit": "0721b1da2c3e2fb2105e5920dc498d48d02ac2cb",
   "files": {
     "src/app.ts": "24a9f83fbec06c462725968c0bc3316d5a425717dc325415c927acb1c4642e2c",
     "src/auth/guard.ts": "61e9ffac389aab7ed8652ad65e302d7533397fb0992dcd9f994ea593ab901b4d",
-    "src/billing/plans.ts": "c74a9365398660c93874449cd414a5f8851ccf36f54fad858db41d4bb810b599",
+    "src/billing/plans.ts": "0c1dd9b915e8223d407dd8cfdce80704cfcd6c61e2a287fb73a7a8b194973a8d",
     "src/config.ts": "032fada935ca01f8183b8a4c8c2a97cf8e48e77164a26eb86034e8599ae9c1cd",
     "src/cron.ts": "2773ed2e1e6933a43cdb0dd1d7920483bb72a0586b6a26ea9ffe80bd51501a50",
     "src/dashboard/PageFrame.tsx": "62b582ccda404ddf9f90eef7b21a80900b2bdf6dc1e2b837143c3c59d3df4ea7",

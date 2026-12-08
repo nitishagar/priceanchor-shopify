@@ -27,12 +27,11 @@ export interface PlanState {
   planFlags: string;
 }
 
-const GUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-// Validates WIX_PLANS entries: non-empty plan key and name, a GUID productId
-// (empty only for the free plan, which has nothing to buy), and uniqueness on
-// all three so both mapping directions are unambiguous.
+// Validates WIX_PLANS entries: non-empty plan key and name, a productId that
+// is the Dev Center vendor product id (a slug like "standard", not the plan
+// GUID — the checkout API looks plans up by vendorProduct), empty only for
+// the free plan, which has nothing to buy; uniqueness on all three so both
+// mapping directions are unambiguous.
 export function parsePlans(json: unknown): PlanConfig[] {
   if (!Array.isArray(json)) {
     throw new WixKitConfigError("WIX_PLANS", "must be a JSON array");
@@ -68,10 +67,10 @@ export function parsePlans(json: unknown): PlanConfig[] {
           `${label}.productId must be empty for the free plan`,
         );
       }
-    } else if (!GUID_PATTERN.test(record.productId)) {
+    } else if (!record.productId) {
       throw new WixKitConfigError(
         "WIX_PLANS",
-        `${label}.productId must be a GUID`,
+        `${label}.productId must be a non-empty vendor product id`,
       );
     }
     return {
@@ -134,7 +133,7 @@ function stamped(
 }
 
 // Pure plan-state transition for one billing event. Webhook purchases map by
-// vendor product GUID; an unknown id fails closed to free plus a flag, never
+// vendor product id; an unknown id fails closed to free plus a flag, never
 // a guess. Cancellations stop renewal without touching the plan (a cancel for
 // a plan we no longer hold is a stale out-of-order event and is skipped).
 // Sync re-reads (mapInstanceToPlan) converge anything missed.
