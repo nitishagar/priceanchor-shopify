@@ -103,6 +103,18 @@ export function kitBase(): string {
   return base;
 }
 
+// Base URL of the fake Wix server: tests drive its /__test/* endpoints
+// (request log, failure injection) directly over HTTP.
+export function fakeWixBase(): string {
+  const base = process.env.KIT_FAKE_WIX_URL;
+  if (!base) {
+    throw new Error(
+      "KIT_FAKE_WIX_URL is not set (integration globalSetup did not run)",
+    );
+  }
+  return base;
+}
+
 // Read D1 back through the wrangler CLI against the local persisted dir.
 // Each call takes seconds: at most one per test file.
 export async function d1Execute<T = Record<string, unknown>>(
@@ -236,6 +248,7 @@ export default async function wranglerDevGlobalSetup(): Promise<
   process.env.KIT_BASE = base;
   process.env.KIT_PERSIST = persistDir;
   process.env.KIT_TEST_PRIVATE_KEY = privateKeyPem;
+  process.env.KIT_FAKE_WIX_URL = fakeWix.url;
 
   return async () => {
     if (child.exitCode === null) {

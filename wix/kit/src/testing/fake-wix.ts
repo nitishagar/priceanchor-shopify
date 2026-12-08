@@ -18,6 +18,8 @@ export const TEST_INSTANCE_ID = "test-instance-id";
 export const TEST_SITE_ID = "test-site-id";
 export const TEST_VISITOR_TOKEN = "test-visitor-token";
 export const TEST_STANDARD_PRODUCT_ID = "e8f429d5-0a6a-468f-8044-87f519a53202";
+export const TEST_GROWTH_PRODUCT_ID = "f1a2b3c4-0a6a-468f-8044-87f519a53202";
+export const TEST_SCALE_PRODUCT_ID = "a2b3c4d5-0a6a-468f-8044-87f519a53202";
 export const TEST_WIX_PLANS = JSON.stringify([
   {
     plan: "free",
@@ -29,11 +31,29 @@ export const TEST_WIX_PLANS = JSON.stringify([
     productId: TEST_STANDARD_PRODUCT_ID,
     name: "Standard",
   },
+  {
+    plan: "growth",
+    productId: TEST_GROWTH_PRODUCT_ID,
+    name: "Growth",
+  },
+  {
+    plan: "scale",
+    productId: TEST_SCALE_PRODUCT_ID,
+    name: "Scale",
+  },
 ]);
 
 export interface FakeWixRequest {
+  method: string;
   path: string;
   body: unknown;
+}
+
+export interface FakeWixFailRule {
+  method?: string;
+  pathPrefix?: string;
+  status: number;
+  times: number;
 }
 
 export interface StubFetchCall {
@@ -177,8 +197,26 @@ function hasCursor(body: unknown): boolean {
   return typeof cursor === "string" && cursor !== "";
 }
 
+function parseFailRules(body: unknown): FakeWixFailRule[] {
+  const rules = (body as { rules?: unknown } | null)?.rules;
+  if (!Array.isArray(rules)) return [];
+  const out: FakeWixFailRule[] = [];
+  for (const rule of rules) {
+    const r = (rule ?? {}) as Record<string, unknown>;
+    out.push({
+      method:
+        typeof r.method === "string" ? r.method.toUpperCase() : undefined,
+      pathPrefix: typeof r.pathPrefix === "string" ? r.pathPrefix : undefined,
+      status: typeof r.status === "number" ? r.status : 500,
+      times: typeof r.times === "number" && r.times >= 0 ? r.times : Infinity,
+    });
+  }
+  return out;
+}
+
 export async function startFakeWix(): Promise<FakeWixServer> {
   const requests: FakeWixRequest[] = [];
+  let failRules: FakeWixFailRule[] = [];
   const server: Server = createServer((req, res) => {
     let raw = "";
     req.on("data", (chunk: Buffer) => {
@@ -192,11 +230,40 @@ export async function startFakeWix(): Promise<FakeWixServer> {
       } catch {
         body = null;
       }
-      requests.push({ path: url.pathname, body });
+      const method = (req.method ?? "GET").toUpperCase();
       const send = (status: number, payload: unknown): void => {
         res.writeHead(status, { "content-type": "application/json" });
         res.end(JSON.stringify(payload));
       };
+      // Test-control endpoints (never logged, never failed): ports assert
+      // upstream call counts from the log and inject failures through it.
+      if (req.method === "GET" && url.pathname === "/__test/log") {
+        send(200, { requests });
+        return;
+      }
+      if (req.method === "POST" && url.pathname === "/__test/log/reset") {
+        requests.length = 0;
+        send(200, {});
+        return;
+      }
+      if (req.method === "POST" && url.pathname === "/__test/failures") {
+        failRules = parseFailRules(body);
+        send(200, { rules: failRules.length });
+        return;
+      }
+      const rule = failRules.find(
+        (r) =>
+          r.times > 0 &&
+          (!r.method || r.method === method) &&
+          (!r.pathPrefix || url.pathname.startsWith(r.pathPrefix)),
+      );
+      // Attempts are logged even when failed, so tests can assert retries.
+      requests.push({ method, path: url.pathname, body });
+      if (rule) {
+        rule.times -= 1;
+        send(rule.status, { message: "injected failure" });
+        return;
+      }
       if (req.method === "POST" && url.pathname === "/oauth2/token-info") {
         const token = (body as { token?: unknown } | null)?.token;
         if (token === TEST_VISITOR_TOKEN) {
@@ -269,6 +336,36 @@ export async function startFakeWix(): Promise<FakeWixServer> {
         url.pathname.startsWith("/stores/v3/products/")
       ) {
         send(200, fixture("product-get.json"));
+        return;
+      }
+      if (
+        req.method === "GET" &&
+        url.pathname.startsWith("/stores/v3/inventory-items/")
+      ) {
+        send(200, fixture("inventory-item-get.json"));
+        return;
+      }
+      if (
+        req.method === "POST" &&
+        url.pathname === "/seo-redirects-service/v1/create-redirect"
+      ) {
+        const redirect = (
+          (body as { redirect?: unknown } | null)?.redirect ?? {}
+        ) as Record<string, unknown>;
+        send(200, {
+          redirect: {
+            id: redirect.id ?? "00000000-0000-0000-0000-000000000000",
+            from: redirect.from ?? "",
+            to: redirect.to ?? "",
+          },
+        });
+        return;
+      }
+      if (
+        req.method === "DELETE" &&
+        url.pathname.startsWith("/seo-redirects-service/v1/redirects/")
+      ) {
+        send(200, {});
         return;
       }
       send(404, { error: "not_found" });

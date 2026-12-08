@@ -204,7 +204,21 @@ export function applyBillingEvent(
 
 // Maps a Get App Instance response to plan state. Sync truth: free when Wix
 // reports free (this is what flips a cancelled plan after expiry); paid plans
-// map by package name, Wix's only plan identifier on this response.
+// map by package name, Wix's only plan identifier on this response. Dev Center
+// shows the slug form ("standard") as the Product ID while the API docs call
+// packageName the plan "name", so an exact match wins and a single
+// case-insensitive match is the fallback; ambiguous matches fail closed.
+function matchSingle<T>(candidates: T[]): T | undefined {
+  return candidates.length === 1 ? candidates[0] : undefined;
+}
+
+function matchPackageName(plans: PlanConfig[], packageName: string): PlanConfig | undefined {
+  return (
+    plans.find((p) => p.name === packageName) ??
+    matchSingle(plans.filter((p) => p.name.toLowerCase() === packageName.toLowerCase()))
+  );
+}
+
 export function mapInstanceToPlan(
   instance: AppInstance | null | undefined,
   current: { plan: string; planUpdatedAt: string },
@@ -221,9 +235,7 @@ export function mapInstanceToPlan(
   }
   const packageName = instance.billing?.packageName;
   const match =
-    typeof packageName === "string"
-      ? plans.find((p) => p.name === packageName)
-      : undefined;
+    typeof packageName === "string" ? matchPackageName(plans, packageName) : undefined;
   const stamp =
     typeof instance.billing?.timeStamp === "string"
       ? instance.billing.timeStamp
