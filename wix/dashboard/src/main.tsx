@@ -1,5 +1,6 @@
 import { Button, Text, WixDesignSystemProvider } from "@wix/design-system";
 import "@wix/design-system/themes/bm-light.global.css";
+import "@wix/design-system/styles-bm-light.global.css";
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { apiGet } from "#kit/dashboard/api";
