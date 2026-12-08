@@ -1,13 +1,13 @@
 {
   "repo": "nitishagar/wix-app-kit",
-  "commit": "2bca4fb0b2af97f42c14e3bb5b01acba438b9553",
+  "commit": "3851362051d732acae95292bfc3427b0fdbbeadd",
   "files": {
     "src/app.ts": "24a9f83fbec06c462725968c0bc3316d5a425717dc325415c927acb1c4642e2c",
     "src/auth/guard.ts": "61e9ffac389aab7ed8652ad65e302d7533397fb0992dcd9f994ea593ab901b4d",
     "src/billing/plans.ts": "c74a9365398660c93874449cd414a5f8851ccf36f54fad858db41d4bb810b599",
     "src/config.ts": "032fada935ca01f8183b8a4c8c2a97cf8e48e77164a26eb86034e8599ae9c1cd",
     "src/cron.ts": "2773ed2e1e6933a43cdb0dd1d7920483bb72a0586b6a26ea9ffe80bd51501a50",
-    "src/dashboard/PageFrame.tsx": "2ea991deed013362e9c2f1f3317b54486ac20d864b4fa8708692a10aa73db996",
+    "src/dashboard/PageFrame.tsx": "62b582ccda404ddf9f90eef7b21a80900b2bdf6dc1e2b837143c3c59d3df4ea7",
     "src/dashboard/PlanGate.tsx": "1b08c1c78757014cbeceb17b5d1d1accea2db1b2c7c71f52b5e40e3a0e512612",
     "src/dashboard/SetupChecklist.tsx": "4f701cc3a31e30a7f63082ad938134ef62cbdf60e4e4c9a90b3f81906043c31a",
     "src/dashboard/UpgradePanel.tsx": "bfe3e1240104a8d447e166f895efc34209eeecbc4fc5e94c160ad7645cd0cb79",

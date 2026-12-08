@@ -1,10 +1,11 @@
-import { Cell, Layout, Page, Text } from "@wix/design-system";
+import { Page, Text } from "@wix/design-system";
 import type { ReactNode } from "react";
 import { DISCLAIMER } from "./disclaimer";
 
 // Every dashboard page renders inside this frame: title, content, and the
-// fixed disclaimer line (I9). Components used here all rendered in the
-// 2026-12-06 build check.
+// fixed disclaimer line (I9). Layout uses plain CSS grid divs because the
+// design-system Layout/Cell components ship module SCSS with no rules in the
+// published global theme CSS, so they render as unstyled stacked blocks.
 export function PageFrame({
   title,
   children,
@@ -16,12 +17,18 @@ export function PageFrame({
     <Page>
       <Page.Header title={title} />
       <Page.Content>
-        <Layout>
-          <Cell span={12}>{children}</Cell>
-          <Cell span={12}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(12, minmax(0, 1fr))",
+            gap: 24,
+          }}
+        >
+          <div style={{ gridColumn: "span 12" }}>{children}</div>
+          <div style={{ gridColumn: "span 12" }}>
             <Text size="small">{DISCLAIMER}</Text>
-          </Cell>
-        </Layout>
+          </div>
+        </div>
       </Page.Content>
     </Page>
   );
