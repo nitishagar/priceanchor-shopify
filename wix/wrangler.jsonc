@@ -10,11 +10,18 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*", "/webhook", "/cron", "/storefront/*", "/__health"]
   },
+  // Production custom domain. The applair.in zone is on Cloudflare, so
+  // `wrangler deploy` creates the DNS record automatically.
+  "routes": [
+    {
+      "pattern": "priceanchor-app.applair.in/*",
+      "zone_name": "applair.in"
+    }
+  ],
   "d1_databases": [
     {
       "binding": "DB",
-      // Placeholder: the user replaces this with the real database id at deploy.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "c70433c9-a5c5-4b99-80dc-fa9af905aea3",
       "database_name": "priceanchor-wix",
       "migrations_dir": "migrations"
     }

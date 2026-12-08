@@ -38,6 +38,7 @@ This app is a tool, not legal or tax advice.
 - Privacy: `https://priceanchor-app.applair.in/privacy`
 - Support: `https://priceanchor-app.applair.in/support` + `hello@applair.in`
 - Terms: `https://priceanchor-app.applair.in/terms`
+- Pricing: `https://priceanchor-app.applair.in/pricing` (external pricing page URL)
 
 ## Screenshots (1200×900, five to six files in `screenshots/`)
 

@@ -18,7 +18,8 @@
     "privacy": "https://priceanchor-app.applair.in/privacy",
     "terms": "https://priceanchor-app.applair.in/terms",
     "support": "https://priceanchor-app.applair.in/support",
-    "dashboard": "https://priceanchor-app.applair.in/dashboard"
+    "dashboard": "https://priceanchor-app.applair.in/dashboard",
+    "pricing": "https://priceanchor-app.applair.in/pricing"
   },
   "supportEmail": "hello@applair.in"
 }

@@ -1,0 +1,3 @@
+# Local-only operational notes (app IDs, plan IDs, runbooks). Never commit.
+OPERATIONS.local.md
+*.local.md
