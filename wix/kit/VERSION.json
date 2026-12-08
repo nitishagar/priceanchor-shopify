@@ -1,6 +1,6 @@
 {
   "repo": "nitishagar/wix-app-kit",
-  "commit": "3851362051d732acae95292bfc3427b0fdbbeadd",
+  "commit": "fd93a099310995ab73588cd894fc26c96e268d69",
   "files": {
     "src/app.ts": "24a9f83fbec06c462725968c0bc3316d5a425717dc325415c927acb1c4642e2c",
     "src/auth/guard.ts": "61e9ffac389aab7ed8652ad65e302d7533397fb0992dcd9f994ea593ab901b4d",
@@ -23,7 +23,7 @@
     "src/plugin/client.ts": "2924f4670e99901e4f1f9bc814ed48cab9a33890aa1aa16ed5b77052679a5ee2",
     "src/plugin/element.ts": "4d96577956e416d1d9af1893e4cae1110dcf010dc19b67749d5fa597eec3dde2",
     "src/purge.ts": "4e6c6bfacbd8fd9037fe837e6437566feb3803e70f0f1a7048ad4805dcfffcf5",
-    "src/routes/billing.ts": "99163f83b11a1f54fb04850199b33665010a46827eda1589ab5a6c8b82b8d239",
+    "src/routes/billing.ts": "710ac2b397da3cf4273bdc6970f00c060fef48576e67cc0ef0b888cc1fbaf5e5",
     "src/tenant.ts": "0bae3802e8ca3e1788667d01357ba3de88694056df15de018ec31ec354acf5ed",
     "src/testing/fake-wix.ts": "ae3a619224cbcd5a3b8010e861204527eaa35ebded1050ff875365fcc9872d71",
     "src/testing/keys.ts": "42c1b0d2c22ac081f6e706e5015fb760594986d9c55cb7db37aeb0512b3f79e6",

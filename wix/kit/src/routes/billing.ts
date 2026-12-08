@@ -61,7 +61,9 @@ export function billingRoutes(): Hono<{
       return c.json({ checkoutUrl });
     } catch (err) {
       if (err instanceof WixApiError) {
-        console.error("wix-app-kit: checkout upstream failure");
+        console.error(
+          `wix-app-kit: checkout upstream failure (${err.message})`,
+        );
         return c.json({ error: "unavailable" }, 503);
       }
       throw err;
