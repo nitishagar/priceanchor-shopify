@@ -1,0 +1,7 @@
+{
+  "redirect": {
+    "id": "561c854e-f867-42bc-818b-9c01df964edb",
+    "from": "/old-page",
+    "to": "/new-page"
+  }
+}

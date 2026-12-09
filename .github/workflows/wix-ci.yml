@@ -1,0 +1,43 @@
+name: wix-port
+on:
+  pull_request:
+    paths:
+      - "wix/**"
+      - ".github/workflows/wix-ci.yml"
+      - "tsconfig.json"
+      - "vitest.config.ts"
+      - ".eslintrc.cjs"
+      - ".gitignore"
+  push:
+    branches: [wix-port]
+    paths:
+      - "wix/**"
+      - ".github/workflows/wix-ci.yml"
+      - "tsconfig.json"
+      - "vitest.config.ts"
+      - ".eslintrc.cjs"
+      - ".gitignore"
+  workflow_dispatch:
+jobs:
+  wix-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: wix/package-lock.json
+      - run: cd wix && npm ci && npm run validate
+
+  shopify-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run validate
+      - run: node wix/scripts/check-shopify-baseline.mjs

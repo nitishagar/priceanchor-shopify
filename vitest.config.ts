@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [tsconfigPaths()],
   test: {
     // packages/site has its own node:test suite (npm test in that dir).
-    exclude: ["node_modules", "dist", "build", "packages/**"],
+    exclude: ["node_modules", "dist", "build", "packages/**", "wix/**"],
     environment: "jsdom",
     globals: true,
     setupFiles: [],

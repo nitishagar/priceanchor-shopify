@@ -1,0 +1,25 @@
+{
+  "name": "PriceAnchor",
+  "tagline": "EU Omnibus lowest-price tracking from automatic price history.",
+  "description": "PriceAnchor records every price change automatically, per variant, via webhooks plus a nightly sync. When a price drops, shoppers see the lowest price of the last 30 days next to the reduction, as the EU Omnibus directive requires. A stale-sale guard flags old compare-at anchors, and the full history exports as evidence.",
+  "category": "Stores",
+  "prerequisites": [
+    "Wix Stores"
+  ],
+  "features": [
+    "Omnibus lowest-price history per variant",
+    "Prior-price line on reductions",
+    "Percent-off computed from the prior",
+    "Stale-sale guard with auto-clear",
+    "CSV and PDF evidence export",
+    "Configurable stale thresholds"
+  ],
+  "urls": {
+    "privacy": "https://priceanchor-app.applair.in/privacy",
+    "terms": "https://priceanchor-app.applair.in/terms",
+    "support": "https://priceanchor-app.applair.in/support",
+    "dashboard": "https://priceanchor-app.applair.in/dashboard",
+    "pricing": "https://priceanchor-app.applair.in/pricing"
+  },
+  "supportEmail": "hello@applair.in"
+}

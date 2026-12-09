@@ -1,0 +1,32 @@
+# Daily reconciliation — catches catalog changes missed by webhooks.
+# Posts to the Wix Worker's guarded /cron endpoint (plan reconcile, then
+# product sync). Required secrets: WIX_APP_URL (deployed Worker base URL, no
+# trailing slash), CRON_SECRET (matches the Worker env). Does nothing while
+# WIX_APP_URL is unset, so the branch can carry it before any deploy.
+name: Wix daily cron
+
+on:
+  schedule:
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+
+jobs:
+  cron:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Trigger cron run
+        run: |
+          if [ -z "$WIX_APP_URL" ]; then
+            echo "WIX_APP_URL is unset; nothing to do."
+            exit 0
+          fi
+          http=$(curl -sS -o /tmp/wix-cron.json -w "%{http_code}" \
+            -X POST "$WIX_APP_URL/cron" \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            --max-time 600)
+          cat /tmp/wix-cron.json
+          test "$http" = "200"
+        env:
+          WIX_APP_URL: ${{ secrets.WIX_APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}

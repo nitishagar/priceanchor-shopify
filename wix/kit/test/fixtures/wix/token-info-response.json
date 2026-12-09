@@ -1,0 +1,10 @@
+{
+  "active": true,
+  "subjectType": "APP",
+  "subjectId": "<SUBJECT_ID>",
+  "exp": 0,
+  "iat": 0,
+  "clientId": "<APP_ID>",
+  "siteId": "<SITE_ID>",
+  "instanceId": "<APP_INSTANCE_ID>"
+}

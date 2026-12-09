@@ -39,3 +39,9 @@ node_modules
 
 # Local CLI caches (gh TMPDIR workaround)
 /.tmp-gh/
+
+# Wix port (branch wix-port): build output, local runtime state, local secrets
+wix/public/
+wix/dist/
+wix/.wrangler/
+wix/.dev.vars

@@ -1,0 +1,93 @@
+{
+  "variants": [
+    {
+      "variantId": "ac00ed6f-1077-4672-b8ec-ace4ec283ff4",
+      "visible": true,
+      "sku": "TSHIRT-M",
+      "optionChoices": [
+        {
+          "optionChoiceIds": {
+            "optionId": "85bb0544-63c7-431b-9659-f81b18a7dd9f",
+            "choiceId": "4498b805-2aed-43fb-b478-989c906c19cd"
+          },
+          "optionChoiceNames": {
+            "optionName": "Size",
+            "choiceName": "M",
+            "renderType": "TEXT_CHOICES"
+          }
+        }
+      ],
+      "price": {
+        "actualPrice": { "amount": "8.99" },
+        "compareAtPrice": { "amount": "12.99" }
+      },
+      "inventoryStatus": { "inStock": true, "preorderEnabled": false },
+      "productData": {
+        "productId": "dd093852-35c6-4e09-a22c-4a5f175b2b1c",
+        "name": "Example T-Shirt",
+        "productType": "PHYSICAL",
+        "slug": "example-t-shirt",
+        "visible": true,
+        "currency": "USD",
+        "revision": "7",
+        "handle": "example-t-shirt"
+      }
+    },
+    {
+      "variantId": "b100ed6f-1077-4672-b8ec-ace4ec283ff5",
+      "visible": true,
+      "sku": "TSHIRT-L",
+      "optionChoices": [
+        {
+          "optionChoiceIds": {
+            "optionId": "85bb0544-63c7-431b-9659-f81b18a7dd9f",
+            "choiceId": "5498b805-2aed-43fb-b478-989c906c19ce"
+          },
+          "optionChoiceNames": {
+            "optionName": "Size",
+            "choiceName": "L",
+            "renderType": "TEXT_CHOICES"
+          }
+        }
+      ],
+      "price": {
+        "actualPrice": { "amount": "9.99" }
+      },
+      "inventoryStatus": null,
+      "productData": {
+        "productId": "dd093852-35c6-4e09-a22c-4a5f175b2b1c",
+        "name": "Example T-Shirt",
+        "productType": "PHYSICAL",
+        "slug": "example-t-shirt",
+        "visible": true,
+        "currency": "USD",
+        "revision": "7",
+        "handle": "example-t-shirt"
+      }
+    },
+    {
+      "variantId": "c200ed6f-1077-4672-b8ec-ace4ec283ff6",
+      "visible": true,
+      "sku": "MUG-DEFAULT",
+      "optionChoices": [],
+      "price": {
+        "actualPrice": { "amount": "4.50" }
+      },
+      "inventoryStatus": { "inStock": true, "preorderEnabled": false },
+      "productData": {
+        "productId": "35bb39e5-83aa-4930-b5c4-54db7b886a6e",
+        "name": "Example Mug",
+        "productType": "PHYSICAL",
+        "slug": "example-mug",
+        "visible": true,
+        "currency": "USD",
+        "revision": "1",
+        "handle": "example-mug"
+      }
+    }
+  ],
+  "pagingMetadata": {
+    "count": 3,
+    "hasNext": false
+  }
+}
