@@ -175,24 +175,24 @@ describe("price capture end to end", () => {
         };
       };
     };
-    // Reconcile runs before the sync and flips both installs to the fake's
-    // paid Standard plan — changed = 2 proves both were free until now.
-    expect(summary.jobs["plan-reconcile"]).toMatchObject({
-      checked: 2,
-      changed: 2,
-      errors: [],
-    });
-    // Both installs bootstrap the two fake catalog products (3 variants);
+    // Reconcile runs before the sync and flips installs to the fake's paid
+    // Standard plan. Counts are lower bounds, not exact: every integration
+    // file shares one D1, and file order differs between local runs and CI,
+    // so other files' installs may already be present. The scoped D1 read
+    // below proves this file's own two installs flipped.
+    expect(summary.jobs["plan-reconcile"].errors).toEqual([]);
+    expect(summary.jobs["plan-reconcile"].checked).toBeGreaterThanOrEqual(2);
+    expect(summary.jobs["plan-reconcile"].changed).toBeGreaterThanOrEqual(2);
+    // Each install bootstraps the two fake catalog products (3 variants);
     // the web install's own 25 webhook products are untouched by the walk.
-    expect(summary.jobs["product-sync"]).toMatchObject({
-      installs: 2,
-      productsWalked: 4,
-      tracked: 4,
-      snapshots: 6,
-      blockedByPlan: 0,
-      bootstrapsCompleted: 2,
-      errors: [],
-    });
+    expect(summary.jobs["product-sync"].errors).toEqual([]);
+    expect(summary.jobs["product-sync"].installs).toBeGreaterThanOrEqual(2);
+    expect(summary.jobs["product-sync"].tracked).toBeGreaterThanOrEqual(4);
+    expect(summary.jobs["product-sync"].snapshots).toBeGreaterThanOrEqual(6);
+    expect(summary.jobs["product-sync"].blockedByPlan).toBe(0);
+    expect(
+      summary.jobs["product-sync"].bootstrapsCompleted,
+    ).toBeGreaterThanOrEqual(2);
 
     // The single D1 read for this file: installs, tracked counts, the P-1
     // price history (2 rows: the replay added nothing), the blocked product
