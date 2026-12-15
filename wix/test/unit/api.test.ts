@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createStubFetch,
   TEST_PUBLIC_KEY_PEM,
@@ -47,7 +47,13 @@ function env(db: Env["DB"]): Env {
 
 // Upstream stub behind global fetch: Token Info resolves tok-<instance>,
 // catalog serves one live product, product PATCH captures compare-at clears.
-function installUpstream(opts: { patchStatus?: number } = {}) {
+interface BiPost {
+  body: unknown;
+  auth: string | null;
+}
+
+function installUpstream(opts: { patchStatus?: number; biStatus?: number } = {}) {
+  const biPosts: BiPost[] = [];
   const { fetchFn, calls } = createStubFetch((url, init) => {
     const { pathname } = new URL(url);
     const json = (payload: unknown, status = 200) =>
@@ -100,10 +106,18 @@ function installUpstream(opts: { patchStatus?: number } = {}) {
     if (method === "PATCH" && pathname.startsWith("/stores/v3/products/")) {
       return json({}, opts.patchStatus ?? 200);
     }
+    if (method === "POST" && pathname === "/apps/v1/bi-event") {
+      const headers = new Headers(init.headers);
+      biPosts.push({
+        body: JSON.parse((init.body as string) ?? "{}"),
+        auth: headers.get("authorization"),
+      });
+      return json({ ok: true }, opts.biStatus ?? 200);
+    }
     return json({ error: "not_found" }, 404);
   });
   globalThis.fetch = fetchFn as typeof fetch;
-  return { calls };
+  return { calls, biPosts };
 }
 
 let realFetch: typeof fetch;
@@ -411,5 +425,168 @@ describe("dashboard API", () => {
       ((await overview.json()) as { storefrontRequests7d: number })
         .storefrontRequests7d,
     ).toBe(2);
+  });
+});
+
+describe("BI events", () => {
+  it("emits APP_DASHBOARD_LOADED only for boot pings", async () => {
+    const store = createFakeStore({ installs: [installRow()] });
+    const { biPosts } = installUpstream();
+    const e = env(store.db);
+    const boot = await app.request(
+      "/api/overview?boot=1",
+      { headers: authed() },
+      e,
+    );
+    expect(boot.status).toBe(200);
+    expect(biPosts).toHaveLength(1);
+    expect(biPosts[0]?.body).toEqual({ eventName: "APP_DASHBOARD_LOADED" });
+    expect(biPosts[0]?.auth).toBe("tok");
+    const refresh = await app.request("/api/overview", { headers: authed() }, e);
+    expect(refresh.status).toBe(200);
+    expect(biPosts).toHaveLength(1);
+  });
+
+  it("emits GUARD_SETTINGS_SAVED with stringified flags on settings save", async () => {
+    const store = createFakeStore({
+      installs: [installRow({ plan: "standard" })],
+    });
+    const { biPosts } = installUpstream();
+    const res = await app.request(
+      "/api/settings",
+      {
+        method: "POST",
+        headers: { ...authed(), "content-type": "application/json" },
+        body: JSON.stringify({ enabled: true }),
+      },
+      env(store.db),
+    );
+    expect(res.status).toBe(200);
+    expect(biPosts).toHaveLength(1);
+    expect(biPosts[0]?.body).toEqual({
+      eventName: "CUSTOM",
+      customEventName: "GUARD_SETTINGS_SAVED",
+      eventData: { plan: "standard", enabled: "true", auto_clear: "false" },
+    });
+  });
+
+  it("emits nothing when settings save is rejected", async () => {
+    const store = createFakeStore({ installs: [installRow({ plan: "free" })] });
+    const { biPosts } = installUpstream();
+    const res = await app.request(
+      "/api/settings",
+      {
+        method: "POST",
+        headers: { ...authed(), "content-type": "application/json" },
+        body: JSON.stringify({ warnDays: 10 }),
+      },
+      env(store.db),
+    );
+    expect(res.status).toBe(403);
+    expect(biPosts).toHaveLength(0);
+  });
+
+  it("emits PRIMARY_ACTION_PERFORMED on CSV export", async () => {
+    const store = createFakeStore({
+      installs: [installRow({ plan: "standard" })],
+      tracked: [trackedProductRow()],
+      snapshots: [priceSnapshotRow({ captured_at: daysAgo(1) })],
+    });
+    const { biPosts } = installUpstream();
+    const res = await app.request(
+      "/api/export.csv",
+      { headers: authed() },
+      env(store.db),
+    );
+    expect(res.status).toBe(200);
+    expect(biPosts).toHaveLength(1);
+    expect(biPosts[0]?.body).toEqual({
+      eventName: "PRIMARY_ACTION_PERFORMED",
+      eventData: { reason: "evidence_export", format: "csv" },
+    });
+    const free = createFakeStore({
+      installs: [installRow({ plan: "free" })],
+      tracked: [trackedProductRow()],
+      snapshots: [priceSnapshotRow({ captured_at: daysAgo(1) })],
+    });
+    const denied = await app.request(
+      "/api/export.csv",
+      { headers: authed() },
+      env(free.db),
+    );
+    expect(denied.status).toBe(403);
+    expect(biPosts).toHaveLength(1);
+  });
+
+  it("emits STALE_CLEAR_RUN with counts after auto-clear", async () => {
+    const store = createFakeStore({
+      installs: [
+        installRow({
+          plan: "unlimited",
+          settings_json: JSON.stringify({
+            priceanchor: { enabled: true, autoClear: true },
+          }),
+        }),
+      ],
+      tracked: [trackedProductRow()],
+      snapshots: [
+        priceSnapshotRow({
+          price_minor: 1499,
+          compare_at_minor: 2499,
+          captured_at: daysAgo(100),
+        }),
+      ],
+    });
+    const { biPosts } = installUpstream();
+    const res = await app.request(
+      "/api/stale-guard/clear",
+      { method: "POST", headers: authed() },
+      env(store.db),
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ cleared: ["var-1"], failures: [] });
+    expect(biPosts).toHaveLength(1);
+    expect(biPosts[0]?.body).toEqual({
+      eventName: "CUSTOM",
+      customEventName: "STALE_CLEAR_RUN",
+      eventData: { cleared: "1", failed: "0" },
+    });
+  });
+
+  it("schedules the send on waitUntil when an execution context exists", async () => {
+    const store = createFakeStore({ installs: [installRow()] });
+    const { biPosts } = installUpstream();
+    const scheduled: Array<Promise<unknown>> = [];
+    const ctx = { waitUntil: (task: Promise<unknown>) => void scheduled.push(task) };
+    const res = await app.request(
+      "/api/overview?boot=1",
+      { headers: authed() },
+      env(store.db),
+      ctx as unknown as ExecutionContext,
+    );
+    expect(res.status).toBe(200);
+    expect(scheduled).toHaveLength(1);
+    await scheduled[0];
+    expect(biPosts).toHaveLength(1);
+    expect(biPosts[0]?.body).toEqual({ eventName: "APP_DASHBOARD_LOADED" });
+  });
+
+  it("keeps responses unchanged when the BI endpoint fails", async () => {
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const store = createFakeStore({ installs: [installRow()] });
+      const { biPosts } = installUpstream({ biStatus: 500 });
+      const res = await app.request(
+        "/api/overview?boot=1",
+        { headers: authed() },
+        env(store.db),
+      );
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({ plan: "free" });
+      expect(biPosts).toHaveLength(1);
+      expect(err).toHaveBeenCalled();
+    } finally {
+      err.mockRestore();
+    }
   });
 });

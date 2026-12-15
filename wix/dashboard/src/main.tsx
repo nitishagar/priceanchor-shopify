@@ -12,13 +12,19 @@ import { SettingsPage } from "./pages/Settings";
 
 type Page = "overview" | "products" | "settings" | "plan";
 
+// One boot ping per page load: StrictMode double-invokes effects in dev,
+// and only this call carries boot=1 (OverviewPage refreshes without it).
+let bootPingSent = false;
+
 function Dashboard(): React.JSX.Element {
   const [page, setPage] = useState<Page>("overview");
   const [plan, setPlan] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    apiGet<{ plan: string }>("/api/overview")
+    const path = bootPingSent ? "/api/overview" : "/api/overview?boot=1";
+    bootPingSent = true;
+    apiGet<{ plan: string }>(path)
       .then((loaded) => {
         if (!cancelled) setPlan(loaded.plan);
       })
