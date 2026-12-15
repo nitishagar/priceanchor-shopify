@@ -1,11 +1,12 @@
 import { Hono } from "hono";
 import { and, asc, count, eq } from "drizzle-orm";
 import { requireInstall, type WixAppVariables } from "#kit/auth/guard";
-import { loadConfig } from "#kit/config";
+import { loadConfig, type WixKitConfig } from "#kit/config";
 import { createDb, type KitDb } from "#kit/db/client";
 import type { InstallRow } from "#kit/db/schema";
 import { webhookEvents } from "#kit/db/schema";
 import { classifyStale, compareAtSince } from "../engine/pricing";
+import { deliverBiEvent, safeSendBiEvent } from "../services/bi";
 import { loadExportRows, rowsToCsv } from "../services/export";
 import { getPlanLimits } from "../services/plan";
 import { priorForSnapshots } from "../services/prior-price";
@@ -14,6 +15,16 @@ import { autoClearStaleSales } from "../services/stale-guard";
 import { priceSnapshots, storefrontHits, trackedProducts } from "../schema";
 
 type ApiBindings = { Bindings: Env; Variables: WixAppVariables };
+
+// BI telemetry config for routes that otherwise need none: a broken worker
+// configuration skips the event instead of breaking the response.
+function biConfig(env: Env): WixKitConfig | undefined {
+  try {
+    return loadConfig(env);
+  } catch {
+    return undefined;
+  }
+}
 
 async function overview(db: KitDb, install: InstallRow) {
   const limits = getPlanLimits(install.plan);
@@ -70,7 +81,19 @@ export function dashboardApi(): Hono<ApiBindings> {
   api.use(requireInstall("dashboard"));
 
   api.get("/overview", async (c) => {
-    return c.json(await overview(createDb(c.env.DB), c.var.install));
+    const payload = await overview(createDb(c.env.DB), c.var.install);
+    // Dashboard boot only: the shell passes boot=1 once per page load;
+    // OverviewPage refreshes without it and must not double-emit.
+    if (c.req.query("boot") === "1") {
+      const config = biConfig(c.env);
+      if (config) {
+        await deliverBiEvent(
+          c,
+          safeSendBiEvent(config, c.var.install.instanceId, "APP_DASHBOARD_LOADED"),
+        );
+      }
+    }
+    return c.json(payload);
   });
 
   api.get("/products", async (c) => {
@@ -169,6 +192,21 @@ export function dashboardApi(): Hono<ApiBindings> {
     if (!result.ok) {
       return c.json({ error: "plan_required", reason: result.reason }, 403);
     }
+    // BI telemetry is best-effort: failures never change this response.
+    const settingsConfig = biConfig(c.env);
+    if (settingsConfig) {
+      await deliverBiEvent(
+        c,
+        safeSendBiEvent(settingsConfig, install.instanceId, "CUSTOM", {
+          customEventName: "GUARD_SETTINGS_SAVED",
+          eventData: {
+            plan: install.plan,
+            enabled: String(result.settings.enabled),
+            auto_clear: String(result.settings.autoClear),
+          },
+        }),
+      );
+    }
     return c.json(result.settings);
   });
 
@@ -180,6 +218,16 @@ export function dashboardApi(): Hono<ApiBindings> {
     }
     const csv = rowsToCsv(await loadExportRows(db, install.instanceId));
     const stamp = new Date().toISOString().slice(0, 10);
+    // BI telemetry is best-effort: failures never change this response.
+    const exportConfig = biConfig(c.env);
+    if (exportConfig) {
+      await deliverBiEvent(
+        c,
+        safeSendBiEvent(exportConfig, install.instanceId, "PRIMARY_ACTION_PERFORMED", {
+          eventData: { reason: "evidence_export", format: "csv" },
+        }),
+      );
+    }
     return new Response(csv, {
       status: 200,
       headers: {
@@ -200,14 +248,24 @@ export function dashboardApi(): Hono<ApiBindings> {
     } catch {
       return c.json({ error: "internal" }, 500);
     }
-    return c.json(
-      await autoClearStaleSales(
-        createDb(c.env.DB),
-        config,
-        install.instanceId,
-        install.plan,
-      ),
+    const cleared = await autoClearStaleSales(
+      createDb(c.env.DB),
+      config,
+      install.instanceId,
+      install.plan,
     );
+    // BI telemetry is best-effort: failures never change this response.
+    await deliverBiEvent(
+      c,
+      safeSendBiEvent(config, install.instanceId, "CUSTOM", {
+        customEventName: "STALE_CLEAR_RUN",
+        eventData: {
+          cleared: String(cleared.cleared.length),
+          failed: String(cleared.failures.length),
+        },
+      }),
+    );
+    return c.json(cleared);
   });
 
   return api;
