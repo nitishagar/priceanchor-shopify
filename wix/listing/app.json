@@ -11,7 +11,7 @@
     "Prior-price line on reductions",
     "Percent-off computed from the prior",
     "Stale-sale guard with auto-clear",
-    "CSV and PDF evidence export",
+    "CSV evidence export",
     "Configurable stale thresholds"
   ],
   "urls": {
