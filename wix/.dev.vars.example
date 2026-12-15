@@ -1,0 +1,9 @@
+# Local development values for `wrangler dev`. Copy to .dev.vars (git-ignored) and fill in.
+# Never commit real secrets.
+WIX_APP_ID=your-wix-app-id
+WIX_APP_SECRET=your-wix-app-secret
+WIX_PUBLIC_KEY=-----BEGIN PUBLIC KEY-----\nPASTE-PEM-HERE\n-----END PUBLIC KEY-----
+CRON_SECRET=choose-a-long-random-secret
+# Paid-plan product ids come from the Wix Dev Center listing; free has none.
+WIX_PLANS=[{"plan":"free","productId":"","name":"Free"},{"plan":"standard","productId":"00000000-0000-0000-0000-000000000000","name":"Standard"},{"plan":"unlimited","productId":"00000000-0000-0000-0000-000000000001","name":"Unlimited"}]
+# WIX_API_BASE_URL defaults to https://www.wixapis.com; the integration harness overrides it.

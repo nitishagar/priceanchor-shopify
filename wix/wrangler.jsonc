@@ -1,0 +1,29 @@
+{
+  "name": "priceanchor-wix",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  // Static files built into ./public by `npm run build` (dashboard SPA and
+  // plugin bundle, Phases 3-4). API, webhook, cron, storefront and health
+  // routes always reach the Worker first.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/webhook", "/cron", "/storefront/*", "/__health"]
+  },
+  // Production custom domain. The applair.in zone is on Cloudflare, so
+  // `wrangler deploy` creates the DNS record automatically.
+  "routes": [
+    {
+      "pattern": "priceanchor-app.applair.in/*",
+      "zone_name": "applair.in"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_id": "c70433c9-a5c5-4b99-80dc-fa9af905aea3",
+      "database_name": "priceanchor-wix",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

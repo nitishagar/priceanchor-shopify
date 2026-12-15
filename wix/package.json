@@ -1,0 +1,51 @@
+{
+  "name": "priceanchor-wix",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PriceAnchor on the Wix App Market: 30-day lowest prior-price display, EU Omnibus + CA B&P 17501 (branch wix-port)",
+  "engines": {
+    "node": ">=22"
+  },
+  "imports": {
+    "#kit/*": "./kit/src/*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.dashboard.json && tsc --noEmit -p tsconfig.plugin.json",
+    "lint": "eslint .",
+    "pretest": "vite build --config plugin/vite.config.ts",
+    "test": "vitest run",
+    "test:integration": "mkdir -p public && vitest run --config vitest.integration.config.ts",
+    "build": "vite build --config dashboard/vite.config.ts && vite build --config plugin/vite.config.ts && wrangler deploy --dry-run --outdir dist",
+    "validate": "npm run typecheck && npm run lint && npm run test && npm run test:integration && npm run build",
+    "prebuild": "node scripts/copy-pages.mjs",
+    "listing:check": "node scripts/check-listing.mjs"
+  },
+  "dependencies": {
+    "drizzle-orm": "0.45.4",
+    "hono": "4.13.23",
+    "jose": "6.3.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261203.1",
+    "@testing-library/react": "16.3.3",
+    "@types/jsdom": "30.0.0",
+    "@types/node": "^22",
+    "@types/react": "18.3.32",
+    "@types/react-dom": "18.3.7",
+    "@wix/dashboard": "1.4.0",
+    "@wix/design-system": "1.359.0",
+    "@wix/sdk": "1.21.19",
+    "@wix/site": "1.72.0",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^9",
+    "jsdom": "31.0.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "^8",
+    "vite": "7.3.8",
+    "vitest": "5.1.2",
+    "wrangler": "4.171.0"
+  }
+}

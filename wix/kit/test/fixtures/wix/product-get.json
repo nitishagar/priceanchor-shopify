@@ -1,0 +1,77 @@
+{
+  "id": "dd093852-35c6-4e09-a22c-4a5f175b2b1c",
+  "revision": "7",
+  "createdDate": "2026-10-04T10:00:00.000Z",
+  "updatedDate": "2026-11-20T10:00:00.000Z",
+  "name": "Example T-Shirt",
+  "slug": "example-t-shirt",
+  "visible": true,
+  "currency": "USD",
+  "url": {
+    "relativePath": "/product-page/example-t-shirt",
+    "url": "https://example.wixsite.com/product-page/example-t-shirt"
+  },
+  "media": {
+    "items": [{ "image": { "url": "https://example.com/tshirt.jpg" } }]
+  },
+  "directCategoriesInfo": [{ "id": "05f9cc2f-b5df-4287-aa32-3314179192b8" }],
+  "inventory": { "availabilityStatus": "IN_STOCK" },
+  "options": [
+    {
+      "id": "85bb0544-63c7-431b-9659-f81b18a7dd9f",
+      "name": "Size",
+      "choices": [
+        { "id": "4498b805-2aed-43fb-b478-989c906c19cd", "name": "M" },
+        { "id": "5498b805-2aed-43fb-b478-989c906c19ce", "name": "L" }
+      ]
+    }
+  ],
+  "variantsInfo": {
+    "variants": [
+      {
+        "id": "ac00ed6f-1077-4672-b8ec-ace4ec283ff4",
+        "visible": true,
+        "choices": [
+          {
+            "optionChoiceIds": {
+              "optionId": "85bb0544-63c7-431b-9659-f81b18a7dd9f",
+              "choiceId": "4498b805-2aed-43fb-b478-989c906c19cd"
+            },
+            "optionChoiceNames": {
+              "optionName": "Size",
+              "choiceName": "M",
+              "renderType": "TEXT_CHOICES"
+            }
+          }
+        ],
+        "price": {
+          "actualPrice": { "amount": "8.99", "currency": "USD" },
+          "compareAtPrice": { "amount": "12.99", "currency": "USD" },
+          "priceAfterDiscount": { "amount": "7.99", "currency": "USD" }
+        },
+        "inventoryStatus": { "inStock": true }
+      },
+      {
+        "id": "b100ed6f-1077-4672-b8ec-ace4ec283ff5",
+        "visible": true,
+        "choices": [
+          {
+            "optionChoiceIds": {
+              "optionId": "85bb0544-63c7-431b-9659-f81b18a7dd9f",
+              "choiceId": "5498b805-2aed-43fb-b478-989c906c19ce"
+            },
+            "optionChoiceNames": {
+              "optionName": "Size",
+              "choiceName": "L",
+              "renderType": "TEXT_CHOICES"
+            }
+          }
+        ],
+        "price": {
+          "actualPrice": { "amount": "9.99", "currency": "USD" }
+        },
+        "inventoryStatus": null
+      }
+    ]
+  }
+}

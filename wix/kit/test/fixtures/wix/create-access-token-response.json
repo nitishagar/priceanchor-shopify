@@ -1,0 +1,5 @@
+{
+  "access_token": "<ACCESS_TOKEN>",
+  "token_type": "Bearer",
+  "expires_in": 14400
+}

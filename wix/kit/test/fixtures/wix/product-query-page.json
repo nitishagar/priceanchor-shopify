@@ -1,0 +1,29 @@
+{
+  "products": [
+    {
+      "id": "dd093852-35c6-4e09-a22c-4a5f175b2b1c",
+      "revision": "3",
+      "createdDate": "2026-10-04T10:00:00.000Z",
+      "updatedDate": "2026-11-20T10:00:00.000Z",
+      "name": "Example T-Shirt",
+      "slug": "example-t-shirt",
+      "visible": true,
+      "currency": "USD"
+    },
+    {
+      "id": "35bb39e5-83aa-4930-b5c4-54db7b886a6e",
+      "revision": "1",
+      "createdDate": "2026-10-05T10:00:00.000Z",
+      "updatedDate": "2026-11-21T10:00:00.000Z",
+      "name": "Example Mug",
+      "slug": "example-mug",
+      "visible": true,
+      "currency": "USD"
+    }
+  ],
+  "pagingMetadata": {
+    "count": 2,
+    "cursors": { "next": "wix-cursor-page-2" },
+    "hasNext": true
+  }
+}

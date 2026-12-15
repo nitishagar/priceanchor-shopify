@@ -1,0 +1,604 @@
+{
+  "id": "e100bc33-ba14-4c92-948e-416bfb884091",
+  "entityFqdn": "wix.stores.catalog.v3.product",
+  "slug": "deleted",
+  "entityId": "d17bb5c4-e10f-4b83-ae97-f27f2edc18f1",
+  "deletedEvent": {
+    "movedToTrash": true,
+    "deletedEntityAsJson": {
+      "id": "d17bb5c4-e10f-4b83-ae97-f27f2edc18f1",
+      "revision": "17",
+      "createdDate": "2024-07-22T13:22:47.771Z",
+      "updatedDate": "2024-07-22T17:05:33.830Z",
+      "name": "Coffee",
+      "slug": "coffee",
+      "url": {
+        "relativePath": "/product-page/coffee",
+        "url": "https://my.wixsite.com/food-store/product-page/coffee"
+      },
+      "description": {
+        "nodes": [
+          {
+            "type": "PARAGRAPH",
+            "id": "foo",
+            "nodes": [
+              {
+                "type": "TEXT",
+                "id": "",
+                "nodes": [],
+                "textData": {
+                  "text": "Tasty and eco friendly, in a beautiful gift box.",
+                  "decorations": []
+                }
+              }
+            ],
+            "paragraphData": {
+              "textStyle": {
+                "textAlignment": "AUTO"
+              }
+            }
+          }
+        ],
+        "metadata": {
+          "version": 1,
+          "id": "fb97b2c1-a3ff-4319-be5f-bbb7fdf0776c"
+        }
+      },
+      "plainDescription": "<p>Tasty and eco friendly, in a beautiful gift box.</p>",
+      "visible": true,
+      "visibleInPos": true,
+      "media": {
+        "main": {
+          "id": "370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg",
+          "image": {
+            "id": "370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg",
+            "url": "https://static.wixstatic.com/media/370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg",
+            "height": 1200,
+            "width": 1200,
+            "filename": "food.jpeg",
+            "sizeInBytes": "116752"
+          },
+          "uploadId": "370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg"
+        },
+        "itemsInfo" : {
+          "items": [
+            {
+              "id": "370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg",
+              "image": {
+                "id": "370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg",
+                "url": "https://static.wixstatic.com/media/370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg",
+                "height": 1200,
+                "width": 1200,
+                "filename": "food.jpeg",
+                "sizeInBytes": "116752"
+              },
+              "uploadId": "370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg"
+            }
+          ]
+        }
+      },
+      "options": [
+        {
+          "id": "85bb0544-63c7-431b-9659-f81b18a7dd9f",
+          "name": "Size",
+          "optionRenderType": "TEXT_CHOICES",
+          "choicesSettings": {
+            "choices": [
+              {
+                "choiceId": "4498b805-2aed-43fb-b478-989c906c19cd",
+                "linkedMedia": [],
+                "choiceType": "CHOICE_TEXT",
+                "key": "S",
+                "name": "S",
+                "inStock": true
+              },
+              {
+                "choiceId": "26394ab0-d81a-422f-a8c9-562f49a6b595",
+                "linkedMedia": [],
+                "choiceType": "CHOICE_TEXT",
+                "key": "L",
+                "name": "L",
+                "inStock": false
+              }
+            ]
+          },
+          "key": "Size"
+        },
+        {
+          "id": "1938d364-126d-4304-b706-9e9e9f6d376f",
+          "name": "Box color",
+          "optionRenderType": "SWATCH_CHOICES",
+          "choicesSettings": {
+            "choices": [
+              {
+                "choiceId": "2e98f13b-ae65-4d30-96c5-ac3a6cf99d60",
+                "linkedMedia": [],
+                "choiceType": "ONE_COLOR",
+                "key": "red",
+                "name": "red",
+                "colorCode": "#FF0000",
+                "inStock": true
+              },
+              {
+                "choiceId": "4876dcc7-817e-4c10-a6b2-4a4cc2e241e6",
+                "linkedMedia": [],
+                "choiceType": "ONE_COLOR",
+                "key": "blue",
+                "name": "blue",
+                "colorCode": "#0000FF",
+                "inStock": false
+              }
+            ]
+          },
+          "key": "Box color"
+        }
+      ],
+      "modifiers": [
+        {
+          "id": "",
+          "name": "Remove price tag",
+          "modifierRenderType": "FREE_TEXT",
+          "mandatory": false,
+          "freeTextSettings": {
+            "minCharCount": 0,
+            "maxCharCount": 499,
+            "title": "Would you like to engrave something on the box?",
+            "key": ""
+          },
+          "key": ""
+        },
+        {
+          "id": "",
+          "name": "Remove price tag",
+          "modifierRenderType": "TEXT_CHOICES",
+          "mandatory": false,
+          "choicesSettings": {
+            "choices": [
+              {
+                "choiceId": "",
+                "linkedMedia": [],
+                "choiceType": "CHOICE_TEXT",
+                "key": "",
+                "name": "yes"
+              },
+              {
+                "choiceId": "",
+                "linkedMedia": [],
+                "choiceType": "CHOICE_TEXT",
+                "key": "",
+                "name": "no"
+              }
+            ]
+          },
+          "key": ""
+        }
+      ],
+      "brand": {
+        "id": "4a16d28d-1736-41f0-87d8-995f6d9a5bdd",
+        "name": "EcoCoffee"
+      },
+      "infoSections": [
+        {
+          "id": "59954f23-fbcd-42e5-ba61-7c8cf9d8b409",
+          "uniqueName": "Coffee refund",
+          "title": "Refund policy",
+          "description": {
+            "nodes": [
+              {
+                "type": "PARAGRAPH",
+                "id": "xjkk51429",
+                "nodes": [
+                  {
+                    "type": "TEXT",
+                    "id": "",
+                    "nodes": [],
+                    "textData": {
+                      "text": "2 weeks full refund unless you asked for engraving ",
+                      "decorations": []
+                    }
+                  }
+                ],
+                "paragraphData": {}
+              }
+            ],
+            "metadata": {
+              "version": 1
+            },
+            "documentStyle": {}
+          },
+          "plainDescription": "<p>2 weeks full refund unless you asked for engraving </p>"
+        }
+      ],
+      "ribbon": {
+        "id": "826aec2a-771b-45a6-9f72-392da18fd3bf",
+        "name": "best seller"
+      },
+      "directCategoriesInfo": {
+        "categories": [
+          {
+            "id": "643721c3-446e-47f3-87ee-0a58d6842d48"
+          }
+        ]
+      },
+      "allCategoriesInfo": {
+        "categories": [
+          {
+            "id": "643721c3-446e-47f3-87ee-0a58d6842d48"
+          }
+        ]
+      },
+      "mainCategoryId": "643721c3-446e-47f3-87ee-0a58d6842d48",
+      "compareAtPriceRange": {
+        "minValue": {
+          "amount": "6",
+          "formattedAmount": "$6.00"
+        },
+        "maxValue": {
+          "amount": "6",
+          "formattedAmount": "$6.00"
+        }
+      },
+      "actualPriceRange": {
+        "minValue": {
+          "amount": "5",
+          "formattedAmount": "$5.00"
+        },
+        "maxValue": {
+          "amount": "5",
+          "formattedAmount": "$5.00"
+        }
+      },
+      "costRange": {
+        "minValue": {
+          "amount": "4",
+          "formattedAmount": "$4.00"
+        },
+        "maxValue": {
+          "amount": "4",
+          "formattedAmount": "$4.00"
+        }
+      },
+      "inventory": {
+        "availabilityStatus": "OUT_OF_STOCK",
+        "preorderAvailability": "NO_VARIANTS",
+        "preorderStatus": "DISABLED"
+      },
+      "productType": "PHYSICAL",
+      "physicalProperties": {
+        "pricePerUnit": {
+          "quantity": 1.0,
+          "measurementUnit": "KG"
+        },
+        "shippingWeightRange": {
+          "minValue": 0.1,
+          "maxValue": 0.1
+        },
+        "weightMeasurementUnitInfo": {
+          "weightMeasurementUnit": "KG"
+        }
+      },
+      "currency": "USD",
+      "breadcrumbsInfo": {
+        "breadcrumbs": [
+          {
+            "categoryId": "643721c3-446e-47f3-87ee-0a58d6842d48",
+            "categoryName": "All Products",
+            "categorySlug": "all-products"
+          }
+        ]
+      },
+      "variantsInfo": {
+        "variants": [
+          {
+            "id": "0a186a72-d289-446a-aa51-adf125d30dc6",
+            "visible": false,
+            "sku": "c-s-r-1111",
+            "barcode": "111111111",
+            "choices": [
+              {
+                "optionChoiceIds": {
+                  "optionId": "85bb0544-63c7-431b-9659-f81b18a7dd9f",
+                  "choiceId": "4498b805-2aed-43fb-b478-989c906c19cd"
+                },
+                "optionChoiceNames": {
+                  "optionName": "Size",
+                  "choiceName": "S",
+                  "renderType": "TEXT_CHOICES"
+                }
+              },
+              {
+                "optionChoiceIds": {
+                  "optionId": "1938d364-126d-4304-b706-9e9e9f6d376f",
+                  "choiceId": "2e98f13b-ae65-4d30-96c5-ac3a6cf99d60"
+                },
+                "optionChoiceNames": {
+                  "optionName": "Box color",
+                  "choiceName": "red",
+                  "renderType": "SWATCH_CHOICES"
+                }
+              }
+            ],
+            "price": {
+              "compareAtPrice": {
+                "amount": "6",
+                "formattedAmount": "$6.00"
+              },
+              "actualPrice": {
+                "amount": "5",
+                "formattedAmount": "$5.00"
+              }
+            },
+            "revenueDetails": {
+              "cost": {
+                "amount": "4",
+                "formattedAmount": "$4.00"
+              },
+              "profit": {
+                "amount": "1",
+                "formattedAmount": "$1.00"
+              },
+              "profitMargin": 0.1667
+            },
+            "media": {
+              "id": "370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg",
+              "image": {
+                "id": "370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg",
+                "url": "https://static.wixstatic.com/media/370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg",
+                "height": 1200,
+                "width": 1200,
+                "filename": "food.jpeg",
+                "sizeInBytes": "116752"
+              },
+              "uploadId": "370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg"
+            },
+            "physicalProperties": {
+              "weight": 0.1,
+              "pricePerUnit": {
+                "settings": {
+                  "quantity": 0.5,
+                  "measurementUnit": "KG"
+                },
+                "value": "10.00",
+                "description": "$10.00/1 kg"
+              }
+            },
+            "subscriptionPricesInfo": {
+              "subscriptionPrices": []
+            }
+          },
+          {
+            "id": "5aace0e6-4bab-4d0e-a595-1bcaa01d2377",
+            "visible": false,
+            "barcode": "111111112",
+            "choices": [
+              {
+                "optionChoiceIds": {
+                  "optionId": "85bb0544-63c7-431b-9659-f81b18a7dd9f",
+                  "choiceId": "4498b805-2aed-43fb-b478-989c906c19cd"
+                },
+                "optionChoiceNames": {
+                  "optionName": "Size",
+                  "choiceName": "S",
+                  "renderType": "TEXT_CHOICES"
+                }
+              },
+              {
+                "optionChoiceIds": {
+                  "optionId": "1938d364-126d-4304-b706-9e9e9f6d376f",
+                  "choiceId": "4876dcc7-817e-4c10-a6b2-4a4cc2e241e6"
+                },
+                "optionChoiceNames": {
+                  "optionName": "Box color",
+                  "choiceName": "blue",
+                  "renderType": "SWATCH_CHOICES"
+                }
+              }
+            ],
+            "price": {
+              "compareAtPrice": {
+                "amount": "6",
+                "formattedAmount": "$6.00"
+              },
+              "actualPrice": {
+                "amount": "5",
+                "formattedAmount": "$5.00"
+              }
+            },
+            "revenueDetails": {
+              "cost": {
+                "amount": "4",
+                "formattedAmount": "$4.00"
+              },
+              "profit": {
+                "amount": "1",
+                "formattedAmount": "$1.00"
+              },
+              "profitMargin": 0.1667
+            },
+            "media": {
+              "id": "370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg",
+              "image": {
+                "id": "370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg",
+                "url": "https://static.wixstatic.com/media/370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg",
+                "height": 1200,
+                "width": 1200,
+                "filename": "food.jpeg",
+                "sizeInBytes": "116752"
+              },
+              "uploadId": "370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg"
+            },
+            "physicalProperties": {
+              "weight": 0.1,
+              "pricePerUnit": {
+                "settings": {
+                  "quantity": 0.5,
+                  "measurementUnit": "KG"
+                },
+                "value": "10.00",
+                "description": "$10.00/1 kg"
+              }
+            },
+            "subscriptionPricesInfo": {
+              "subscriptionPrices": []
+            }
+          },
+          {
+            "id": "1d2acec3-5294-4521-a648-6f2ed5f58c43",
+            "visible": false,
+            "barcode": "111111113",
+            "choices": [
+              {
+                "optionChoiceIds": {
+                  "optionId": "85bb0544-63c7-431b-9659-f81b18a7dd9f",
+                  "choiceId": "26394ab0-d81a-422f-a8c9-562f49a6b595"
+                },
+                "optionChoiceNames": {
+                  "optionName": "Size",
+                  "choiceName": "L",
+                  "renderType": "TEXT_CHOICES"
+                }
+              },
+              {
+                "optionChoiceIds": {
+                  "optionId": "1938d364-126d-4304-b706-9e9e9f6d376f",
+                  "choiceId": "2e98f13b-ae65-4d30-96c5-ac3a6cf99d60"
+                },
+                "optionChoiceNames": {
+                  "optionName": "Box color",
+                  "choiceName": "red",
+                  "renderType": "SWATCH_CHOICES"
+                }
+              }
+            ],
+            "price": {
+              "compareAtPrice": {
+                "amount": "6",
+                "formattedAmount": "$6.00"
+              },
+              "actualPrice": {
+                "amount": "5",
+                "formattedAmount": "$5.00"
+              }
+            },
+            "revenueDetails": {
+              "cost": {
+                "amount": "4",
+                "formattedAmount": "$4.00"
+              },
+              "profit": {
+                "amount": "1",
+                "formattedAmount": "$1.00"
+              },
+              "profitMargin": 0.1667
+            },
+            "media": {
+              "id": "370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg",
+              "image": {
+                "id": "370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg",
+                "url": "https://static.wixstatic.com/media/370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg",
+                "height": 1200,
+                "width": 1200,
+                "filename": "food.jpeg",
+                "sizeInBytes": "116752"
+              },
+              "uploadId": "370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg"
+            },
+            "physicalProperties": {
+              "weight": 0.1,
+              "pricePerUnit": {
+                "settings": {
+                  "quantity": 0.5,
+                  "measurementUnit": "KG"
+                },
+                "value": "10.00",
+                "description": "$10.00/1 kg"
+              }
+            },
+            "subscriptionPricesInfo": {
+              "subscriptionPrices": []
+            }
+          },
+          {
+            "id": "5c390d11-8d35-48e3-8037-428812e0426c",
+            "visible": false,
+            "barcode": "111111114",
+            "choices": [
+              {
+                "optionChoiceIds": {
+                  "optionId": "85bb0544-63c7-431b-9659-f81b18a7dd9f",
+                  "choiceId": "26394ab0-d81a-422f-a8c9-562f49a6b595"
+                },
+                "optionChoiceNames": {
+                  "optionName": "Size",
+                  "choiceName": "L",
+                  "renderType": "TEXT_CHOICES"
+                }
+              },
+              {
+                "optionChoiceIds": {
+                  "optionId": "1938d364-126d-4304-b706-9e9e9f6d376f",
+                  "choiceId": "4876dcc7-817e-4c10-a6b2-4a4cc2e241e6"
+                },
+                "optionChoiceNames": {
+                  "optionName": "Box color",
+                  "choiceName": "blue",
+                  "renderType": "SWATCH_CHOICES"
+                }
+              }
+            ],
+            "price": {
+              "compareAtPrice": {
+                "amount": "6",
+                "formattedAmount": "$6.00"
+              },
+              "actualPrice": {
+                "amount": "5",
+                "formattedAmount": "$5.00"
+              }
+            },
+            "revenueDetails": {
+              "cost": {
+                "amount": "4",
+                "formattedAmount": "$4.00"
+              },
+              "profit": {
+                "amount": "1",
+                "formattedAmount": "$1.00"
+              },
+              "profitMargin": 0.1667
+            },
+            "media": {
+              "id": "370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg",
+              "image": {
+                "id": "370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg",
+                "url": "https://static.wixstatic.com/media/370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg",
+                "height": 1200,
+                "width": 1200,
+                "filename": "food.jpeg",
+                "sizeInBytes": "116752"
+              },
+              "uploadId": "370e1a_c65292a0c0584c26aa32d9d921302af9~mv2.jpeg"
+            },
+            "physicalProperties": {
+              "weight": 0.1,
+              "pricePerUnit": {
+                "settings": {
+                  "quantity": 0.5,
+                  "measurementUnit": "KG"
+                },
+                "value": "10.00",
+                "description": "$10.00/1 kg"
+              }
+            },
+            "subscriptionPricesInfo": {
+              "subscriptionPrices": []
+            }
+          }
+        ]
+      }
+    }
+  },
+  "eventTime": "2024-07-22T17:19:37.246315574Z",
+  "triggeredByAnonymizeRequest": false,
+  "entityEventSequence": "37"
+}
